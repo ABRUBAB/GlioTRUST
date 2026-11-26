@@ -92,6 +92,10 @@
   color-scheme: dark;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 *,
 *::before,
 *::after {
@@ -244,7 +248,13 @@ h4 {
 h1,
 h2 {
   text-wrap: balance;
+}
+h1 {
   font-variation-settings: "opsz" 144;
+}
+h2 {
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.012em;
 }
 h2 {
   font-size: var(--fs-h2);

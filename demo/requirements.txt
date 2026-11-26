@@ -1,0 +1,17 @@
+# Python 3.11 (set in README.md). numpy must stay 1.26.x: PyRadiomics texture features computed under numpy 2.x
+# differ from the paper's (up to 30 % relative in some columns); numpy 1.26.4 reproduces them (max rel. diff ~1e-5).
+# PyRadiomics 3.1.0 is built from its git tag (the PyPI sdist lacks C headers; no wheels for Python > 3.9).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+numpy==1.26.4
+scipy==1.17.1
+monai==1.6.1
+nibabel==5.4.2
+SimpleITK==2.5.8
+PyWavelets==1.8.0
+pykwalify==1.8.0
+six==1.17.0
+pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@v3.1.0
+safetensors==0.8.0
+pillow==11.3.0
+huggingface_hub
