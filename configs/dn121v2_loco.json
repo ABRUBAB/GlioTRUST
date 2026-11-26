@@ -1,0 +1,1 @@
+{"model": "baseline:densenet121", "tag": "dn121v2", "split": "loco", "keys": ["tcga", "ucsf", "upenn", "utsw"], "seeds": [0, 1, 2], "cfg": {}, "hp": {"workers": 4}, "index": "index_v2.csv"}

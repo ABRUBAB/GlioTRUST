@@ -1,0 +1,1 @@
+{"model": "baseline:densenet121", "tag": "smoke", "split": "cv", "keys": [0], "seeds": [0], "cfg": {}, "hp": {"workers": 2, "epochs": 1}, "index": "index_v2.csv", "limit": 16}

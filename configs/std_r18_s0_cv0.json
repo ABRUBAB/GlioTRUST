@@ -1,0 +1,1 @@
+{"model": "baseline:resnet18", "tag": "std_r18", "split": "cv", "keys": [0], "seeds": [0], "cfg": {"use_tab": false, "use_mask": false}, "hp": {"workers": 2, "vram_fraction": 0.25, "loss_w": {"idh": 1.0, "codel": 1.0, "type3": 0.5, "mgmt": 0.5, "grade": 0.5, "surv": 0.3, "aux": 0.0, "concept": 0.0}}, "index": "index_v2.csv"}

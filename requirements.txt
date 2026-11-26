@@ -1,0 +1,17 @@
+# Core (training, prediction, evaluation)
+numpy>=1.26
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.4
+torch>=2.2
+monai>=1.3
+nibabel>=5.0
+matplotlib>=3.8
+tabulate>=0.9
+openpyxl>=3.1        # reading the clinical Excel tables (scripts/data/build_meta.py)
+
+# Radiomics branch
+tabpfn>=2.1          # TabPFN v2 expert (scripts/train/expert_v3.py); needs a GPU and the TabPFN v2 weights
+SimpleITK>=2.3
+# pyradiomics        # feature extraction (scripts/data/extract_features.py); install separately, Python <= 3.11,
+#                    # the published features used PyRadiomics 3.1.0 built from the GitHub source tag v3.1.0

@@ -6,14 +6,14 @@
   src: url("/fonts/fraunces-latin-opsz-normal.woff2") format("woff2");
   font-weight: 300 600;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "Fraunces";
   src: url("/fonts/fraunces-latin-opsz-italic.woff2") format("woff2");
   font-weight: 300 400;
   font-style: italic;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "Inter";
@@ -123,6 +123,9 @@ body {
   font-size: var(--fs-body);
   line-height: 1.6;
   font-feature-settings: "ss01", "cv11";
+  /* one fixed optical size per text role keeps text shaping cheap */
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 48;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -235,8 +238,13 @@ h4 {
   letter-spacing: -0.02em;
   line-height: 1.02;
   margin: 0;
-  font-optical-sizing: auto;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 72;
+}
+h1,
+h2 {
   text-wrap: balance;
+  font-variation-settings: "opsz" 144;
 }
 h2 {
   font-size: var(--fs-h2);
@@ -284,6 +292,8 @@ p {
 }
 .num {
   font-family: var(--display);
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 72;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.03em;
 }

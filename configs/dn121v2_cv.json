@@ -1,0 +1,1 @@
+{"model": "baseline:densenet121", "tag": "dn121v2", "split": "cv", "keys": [0, 1, 2, 3, 4], "seeds": [0, 1, 2], "cfg": {}, "hp": {"workers": 4}, "index": "index_v2.csv"}
