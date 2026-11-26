@@ -4,7 +4,7 @@
 
 **Uncertainty-aware deep learning and peritumoral radiomics for molecular classification of glioma on pre-operative MRI, with leave-one-hospital-out evaluation**
 
-[Website](https://gliotrust.vercel.app) · [Live demo](https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo) · [Model on Hugging Face](https://huggingface.co/ABRUBAB/GlioTRUST) · Paper: under review
+[Website and demo](https://gliotrust.vercel.app) · [Model on Hugging Face](https://huggingface.co/ABRUBAB/GlioTRUST) · Paper: under review
 
 </div>
 
@@ -63,20 +63,25 @@ that was scored once.
 | `gliotrust/` | Python package: pre-processing, data, image network, training, segmentation, radiomics, statistics, explanations |
 | `scripts/` | The pipeline, step by step (`data/`, `train/`, `predict/`, `evaluate/`); see [`docs/PIPELINE.md`](docs/PIPELINE.md) |
 | `configs/` | Example job specifications of the final model and a paths template |
-| `demo/` | The Hugging Face Space: self-contained inference (segmentation → features → both branches → fusion → answer or refer → HiResCAM) |
+| `demo/` | The demo app (Gradio): self-contained inference (segmentation → features → both branches → fusion → answer or refer → HiResCAM) |
 | `website/` | The project website (Astro, static), deployed on Vercel |
 
 ## Quick start
 
-Try it without installing anything: [live demo](https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo).
+See three example patients without installing anything: [website demo](https://gliotrust.vercel.app/#demo).
 
-Run the demo locally (CPU is enough):
+Run the demo app on your own scans (Python 3.11 and a C compiler, because PyRadiomics is built from source; CPU is
+enough, about a minute per scan with the automatic mask). The weights download from Hugging Face on the first start;
+then open http://localhost:7860.
 
 ```bash
 git clone https://github.com/ABRUBAB/GlioTRUST && cd GlioTRUST/demo
-pip install -r requirements.txt
+pip install -r requirements.txt gradio==5.50.0
 python app.py
 ```
+
+On a CPU the app uses TabPFN-GlioTRUST-distilled, a small copy of the TabPFN radiomics model (see the
+[model card](https://huggingface.co/ABRUBAB/GlioTRUST)); the example results were computed with the exact model.
 
 Train and evaluate (GPU recommended): install with `pip install -e .`, set the paths in `configs/`, and follow
 [`docs/PIPELINE.md`](docs/PIPELINE.md).
@@ -100,5 +105,5 @@ this repository contains no images.
 
 ## Licence
 
-Code: [MIT](LICENSE). Model weights and artefacts (Hugging Face): CC BY-NC 4.0, research use only. TabPFN is provided by
-Prior Labs under its own licence. Example scans come from The Cancer Imaging Archive under their original licences.
+Code: [MIT](LICENSE). Model weights and artefacts (Hugging Face): CC BY-NC 4.0, research use only. Built with
+PriorLabs-TabPFN: TabPFN is provided by Prior Labs under its own licence. Example scans come from The Cancer Imaging Archive under their original licences.

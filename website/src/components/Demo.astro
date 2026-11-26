@@ -1,52 +1,56 @@
 ---
-const SPACE = "ABRUBAB/GlioTRUST-demo";
-const spaceUrl = "https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo";
+const MODEL = "https://huggingface.co/ABRUBAB/GlioTRUST";
+const EXAMPLES = `${MODEL}/resolve/main/examples/`;
+const cmd = `git clone https://github.com/ABRUBAB/GlioTRUST
+cd GlioTRUST/demo
+pip install -r requirements.txt gradio==5.50.0
+python app.py`;
 ---
 
 <section id="demo" class="dark pad cv demo" aria-labelledby="demo-title">
   <div class="wrap grid">
     <div>
-      <p class="kicker" data-reveal>Live demo</p>
+      <p class="kicker" data-reveal>Demo</p>
       <h2 id="demo-title" data-reveal style="--i:1">Try it on a <em>real scan.</em></h2>
       <p class="lead" data-reveal style="--i:2">
-        Pick a public example patient or upload your own four sequences. The demo runs the frozen model that was tested
-        once on the locked cohort, on a free Hugging Face server.
+        Open three public patients, one of each type, with the frozen model&rsquo;s exact answer and heat map. For your
+        own scans, the same app runs on your computer, so the scans never leave it.
       </p>
       <div class="ctas" data-reveal style="--i:3">
         <button class="btn" type="button" data-open-demo data-magnetic>Open the demo <span class="arr">→</span></button>
-        <a class="btn ghost" href={spaceUrl} target="_blank" rel="noopener">Open on Hugging Face</a>
+        <a class="btn ghost" href={MODEL} target="_blank" rel="noopener">Model on Hugging Face</a>
       </div>
     </div>
     <div class="spec" data-reveal style="--i:2" data-tilt>
-      <p class="mono lab">What you need</p>
+      <p class="mono lab">For your own scans</p>
       <ol>
         <li><b>Four NIfTI files</b><span>T1, T1c, T2 and FLAIR, skull-stripped and co-registered at 1 mm, as in BraTS.</span></li>
         <li><b>A tumour mask <em class="opt mono">optional</em></b><span>BraTS labels 1, 2 and 4. Without one, the automatic segmenter draws it.</span></li>
         <li><b>Age and sex</b><span>The image network uses both.</span></li>
+        <li><b>A computer with Python 3.11</b><span>No GPU needed: about a minute per scan on a CPU.</span></li>
       </ol>
       <p class="warn">
-        <span class="dot"></span> Research software, not a medical device. Upload only de-identified scans. Files are
-        processed in memory and not kept.
+        <span class="dot"></span> Research software, not a medical device. The app runs on your own computer: scans are
+        never uploaded.
       </p>
     </div>
   </div>
 </section>
 
-<dialog class="drawer" id="demo-drawer" aria-labelledby="dr-title" data-drawer data-space={SPACE}>
+<dialog class="drawer" id="demo-drawer" aria-labelledby="dr-title" data-drawer data-examples={EXAMPLES}>
   <div class="dr">
     <header class="dr-head">
       <div>
-        <p class="mono lab">GlioTRUST · live</p>
-        <h2 id="dr-title">Run the model</h2>
+        <p class="mono lab">GlioTRUST · demo</p>
+        <h2 id="dr-title">See the model at work</h2>
       </div>
-      <span class="status mono" data-status data-state="idle"><i></i><span>Not connected</span></span>
+      <span class="status mono" data-status data-state="idle"><i></i><span>Not loaded</span></span>
       <button class="x" type="button" data-close aria-label="Close the demo">✕</button>
     </header>
 
     <ol class="steps mono" aria-label="Progress">
-      <li data-st="1" class="on">01 Case</li>
-      <li data-st="2">02 Patient</li>
-      <li data-st="3">03 Result</li>
+      <li data-st="1" class="on">01 Patient</li>
+      <li data-st="2">02 Result</li>
     </ol>
 
     <div class="dr-body">
@@ -54,67 +58,40 @@ const spaceUrl = "https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo";
       <div class="pane" data-pane="1">
         <div class="seg" role="group" aria-label="Source">
           <button type="button" aria-pressed="true" data-src="ex">Example patients</button>
-          <button type="button" aria-pressed="false" data-src="up">Upload your own</button>
+          <button type="button" aria-pressed="false" data-src="own">Your own scans</button>
         </div>
         <div data-srcpane="ex">
-          <p class="hint">Public TCGA patients the demo model never saw in training. Results are pre-computed, so they appear at once.</p>
+          <p class="hint">
+            Public TCGA patients from a hospital the model never trained on, one of each type. Their results were computed
+            once with the exact model and appear at once.
+          </p>
           <ul class="examples" data-examples role="list">
             {[0, 1, 2].map(() => <li><div class="skel ex-skel"></div></li>)}
           </ul>
         </div>
-        <div data-srcpane="up" hidden>
-          <p class="hint">NIfTI (.nii or .nii.gz), skull-stripped, co-registered, 1 mm — the BraTS format.</p>
-          <div class="files">
-            {[
-              ["t1", "T1"],
-              ["t1c", "T1c (contrast)"],
-              ["t2", "T2"],
-              ["flair", "FLAIR"],
-              ["mask", "Tumour mask · optional"],
-            ].map(([k, l]) => (
-              <label class="drop" data-drop={k}>
-                <input type="file" accept=".nii,.nii.gz,.gz" data-file={k} />
-                <span class="mono k">{l}</span>
-                <span class="fn" data-fn>Choose or drop a file</span>
-              </label>
-            ))}
+        <div data-srcpane="own" hidden>
+          <p class="hint">
+            Run the same app on your computer. Your scans stay on your machine, and the model weights download from
+            Hugging Face on the first start.
+          </p>
+          <div class="cmd">
+            <pre><code data-cmd>{cmd}</code></pre>
+            <button class="btn ghost small" type="button" data-copy-cmd>Copy</button>
           </div>
-          <button class="btn next" type="button" data-next disabled>Continue <span class="arr">→</span></button>
+          <ol class="how-run" role="list">
+            <li><b>Needs</b><span>Python 3.11 and a C compiler (PyRadiomics is built from source). Use a fresh virtual environment.</span></li>
+            <li><b>Open</b><span><span class="mono">http://localhost:7860</span> in your browser, then upload T1, T1c, T2 and FLAIR, an optional mask, age and sex.</span></li>
+            <li><b>Wait</b><span>About a minute per scan with the automatic mask, or 15–25 seconds with your own mask.</span></li>
+            <li><b>Note</b><span>On a CPU the radiomics branch uses a fast distilled copy of TabPFN. On 12 locked-test patients, its type probabilities stayed within 0.013 of the exact model.</span></li>
+          </ol>
+          <a class="btn small ghost gh" href="https://github.com/ABRUBAB/GlioTRUST/tree/main/demo" target="_blank" rel="noopener">The app on GitHub ↗</a>
         </div>
       </div>
 
       <!-- step 2 -->
       <div class="pane" data-pane="2" hidden>
-        <div class="fields">
-          <label class="field">
-            <span class="mono lab">Age (years)</span>
-            <input type="number" min="18" max="100" step="1" value="55" inputmode="numeric" data-age />
-          </label>
-          <div class="field">
-            <span class="mono lab">Sex</span>
-            <div class="seg" role="group" aria-label="Sex">
-              <button type="button" aria-pressed="true" data-sex="F">Female</button>
-              <button type="button" aria-pressed="false" data-sex="M">Male</button>
-            </div>
-          </div>
-        </div>
-        <label class="consent">
-          <input type="checkbox" data-consent />
-          <span>The files contain no names or other identifiers, and I understand this is research software that must not be used for diagnosis or treatment.</span>
-        </label>
-        <div class="row-btns">
-          <button class="btn ghost small" type="button" data-back>← Back</button>
-          <button class="btn" type="button" data-run disabled>Run GlioTRUST <span class="arr">→</span></button>
-        </div>
-      </div>
-
-      <!-- step 3 -->
-      <div class="pane" data-pane="3" hidden>
-        <div class="busy" data-busy hidden>
-          <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
-          <p class="busy-t" data-busy-t aria-live="polite">Connecting…</p>
-          <p class="mono busy-s" data-busy-s>0 s</p>
-          <div class="skel sk1"></div><div class="skel sk2"></div><div class="skel sk3"></div>
+        <div class="busy" data-busy hidden aria-label="Loading">
+          <div class="skel sk0"></div><div class="skel sk1"></div><div class="skel sk2"></div><div class="skel sk3"></div>
         </div>
         <div class="err" data-err hidden>
           <p data-err-t>Something went wrong.</p>
@@ -123,7 +100,7 @@ const spaceUrl = "https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo";
         <article class="result" data-result hidden aria-live="polite"></article>
       </div>
     </div>
-    <footer class="dr-foot mono">Research use only · not for diagnosis · nothing is stored</footer>
+    <footer class="dr-foot mono">Research use only · not for diagnosis · no scan is uploaded</footer>
   </div>
 </dialog>
 
@@ -377,161 +354,80 @@ const spaceUrl = "https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo";
   .ex-skel {
     height: 76px;
   }
-  .files {
+  .cmd {
+    position: relative;
+    border-radius: 16px;
+    background: var(--ink);
+    border: 1px solid var(--line-d);
+    overflow: hidden;
+  }
+  .cmd pre {
+    margin: 0;
+    padding: 18px 18px 18px 20px;
+    font: 0.8rem/1.75 var(--mono);
+    color: var(--text-d);
+    white-space: pre;
+    overflow-x: auto;
+    padding-right: 92px;
+  }
+  @media (max-width: 640px) {
+    .cmd pre {
+      font-size: 0.72rem;
+      padding: 56px 16px 16px;
+    }
+  }
+  .cmd .btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  .how-run {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
     display: grid;
     gap: 10px;
+    font-size: 0.86rem;
+    color: var(--muted-d);
   }
-  .drop {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
-    border-radius: 16px;
-    border: 1px dashed var(--line-d2);
-    background: var(--ink-3);
-    cursor: pointer;
-    transition: border-color 0.3s, background 0.3s;
+  .how-run li {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
   }
-  .drop:hover,
-  .drop.over {
-    border-color: var(--amber);
+  .how-run b {
+    font: 500 0.66rem var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber);
+    padding-top: 3px;
   }
-  .drop.has {
-    border-style: solid;
-    border-color: rgba(134, 168, 147, 0.6);
-    background: rgba(134, 168, 147, 0.07);
-  }
-  .drop input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .drop:has(input:focus-visible) {
-    outline: 2px solid var(--amber);
-    outline-offset: 2px;
-  }
-  .drop .k {
-    font-size: 0.74rem;
+  .how-run span .mono {
     color: var(--text-d);
-  }
-  .drop .fn {
     font-size: 0.8rem;
-    color: var(--muted-d);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 55%;
   }
-  .next {
-    margin-top: 18px;
-    width: 100%;
-    justify-content: center;
-  }
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    filter: saturate(0.4);
-  }
-  .fields {
-    display: grid;
-    gap: 18px;
-    grid-template-columns: 1fr 1fr;
-  }
-  .field {
-    display: grid;
-    gap: 8px;
-    align-content: start;
-  }
-  .field input {
-    height: 48px;
-    border-radius: 14px;
-    border: 1px solid var(--line-d2);
-    background: var(--ink-3);
-    padding: 0 14px;
-    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.45);
-  }
-  .consent {
-    display: flex;
-    gap: 12px;
-    margin: 24px 0;
-    font-size: 0.84rem;
-    color: var(--muted-d);
-    align-items: flex-start;
-  }
-  .consent input {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--amber);
-    flex: none;
-    margin-top: 2px;
-  }
-  .row-btns {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
+  .gh {
+    margin-top: 22px;
   }
   .busy {
-    text-align: center;
-    padding: 20px 0;
+    display: grid;
+    gap: 14px;
+    padding-top: 4px;
   }
-  .orb {
-    position: relative;
-    width: 96px;
-    height: 96px;
-    margin: 10px auto 22px;
-  }
-  .orb i {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid var(--amber);
-    animation: orb 2.4s var(--ease) infinite;
-    opacity: 0;
-  }
-  .orb i:nth-child(2) {
-    animation-delay: 0.8s;
-    border-color: var(--coral);
-  }
-  .orb i:nth-child(3) {
-    animation-delay: 1.6s;
-  }
-  @keyframes orb {
-    0% {
-      transform: scale(0.2);
-      opacity: 1;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 0;
-    }
-  }
-  .busy-t {
-    font-family: var(--display);
-    font-size: 1.3rem;
-  }
-  .busy-s {
-    margin-top: 6px;
-    font-size: 0.72rem;
-    color: var(--muted-d);
+  .sk0 {
+    height: 150px;
+    border-radius: 20px;
   }
   .sk1,
   .sk2,
   .sk3 {
-    height: 14px;
-    margin: 12px auto 0;
-  }
-  .sk1 {
-    width: 80%;
-    margin-top: 30px;
+    height: 26px;
   }
   .sk2 {
-    width: 64%;
+    width: 86%;
   }
   .sk3 {
-    width: 72%;
+    width: 70%;
   }
   .err {
     padding: 24px;
@@ -718,6 +614,51 @@ const spaceUrl = "https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo";
     opacity: 0;
     cursor: ew-resize;
     margin: 0;
+  }
+  .result .rt {
+    position: absolute;
+    top: 12px;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bone);
+    background: rgba(15, 17, 19, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 5px 9px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .result .rt.l {
+    left: 12px;
+  }
+  .result .rt.r {
+    right: 12px;
+  }
+  .result .scans {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 0.8rem;
+  }
+  .result .scans .mono {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-d);
+    margin-right: 4px;
+  }
+  .result .scans a {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-d2);
+    color: var(--text-d);
+    text-decoration: none;
+    transition: border-color 0.3s;
+  }
+  .result .scans a:hover {
+    border-color: var(--amber);
   }
   .result .meta {
     margin-top: 16px;

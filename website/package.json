@@ -9,7 +9,6 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@gradio/client": "2.8.0",
     "astro": "5.18.2",
     "sharp": "0.34.5"
   }
