@@ -1,0 +1,33 @@
+# data, runs, results, caches
+/data/
+/runs/
+/results/
+/cache/
+/jobs/
+
+# model files and arrays
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.nii
+*.nii.gz
+
+# secrets and local settings
+.env
+*token*
+*key*
+*secret*
+!.env.example
+
+# build output
+node_modules/
+dist/
+.astro/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+.venv/
