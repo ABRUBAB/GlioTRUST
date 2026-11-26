@@ -1,0 +1,356 @@
+---
+import site from "../data/site.json";
+const curves = site.results.refer_curves as Record<string, number[][]>;
+const order = ["GlioTRUST", "CatBoost", "Radiomics branch alone", "Age + location + size", "DenseNet-121, image only"];
+const W = 640, H = 350, PL = 46, PR = 16, PT = 30, PB = 38;
+const X0 = 0.5, Y0 = 0.86, Y1 = 1.0;
+const x = (c: number) => PL + ((c - X0) / (1 - X0)) * (W - PL - PR);
+const y = (a: number) => PT + (1 - (Math.max(a, Y0) - Y0) / (Y1 - Y0)) * (H - PT - PB);
+const path = (pts: number[][]) =>
+  pts.filter(([c]) => c >= X0 - 1e-9).map(([c, a], i) => `${i ? "L" : "M"}${x(c).toFixed(1)},${y(a).toFixed(1)}`).join("");
+const data = Object.fromEntries(order.map((k) => [k, curves[k].filter(([c]) => c >= X0 - 1e-9)]));
+---
+
+<section id="refer" class="dark pad cv" aria-labelledby="refer-title">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-reveal>Answer or refer</p>
+        <h2 id="refer-title" data-reveal style="--i:1">A model that knows <em>when to step back.</em></h2>
+      </div>
+      <p class="side" data-reveal style="--i:2">
+        Move the slider to choose how many patients the model answers. The rest go to a clinician. Every number below
+        comes from the 1,780 patients of the held-out hospitals.
+      </p>
+    </div>
+
+    <div class="calc" data-reveal style="--i:2" data-refer>
+      <div class="panel">
+        <label class="mono lab" for="cov">Answer the most confident</label>
+        <output class="num big" for="cov" data-cov-out>80%</output>
+        <input id="cov" type="range" min="50" max="100" step="1" value="80" data-cov aria-describedby="cov-help" />
+        <div class="ticks mono" aria-hidden="true"><span>50%</span><span>75%</span><span>100%</span></div>
+        <p id="cov-help" class="sr-only">Share of patients the model answers; the others are referred.</p>
+
+        <div class="per100">
+          <p class="mono lab">Out of 100 patients</p>
+          <div class="people" aria-hidden="true" data-people>
+            {Array.from({ length: 100 }, () => <i></i>)}
+          </div>
+          <dl class="stats">
+            <div><dt>Answered</dt><dd class="num" data-answered>80</dd></div>
+            <div><dt>Referred</dt><dd class="num" data-referred>20</dd></div>
+            <div><dt>Expected errors</dt><dd class="num amber" data-errors>1.7</dd></div>
+          </dl>
+          <p class="cmp" data-cmp>Accuracy on the answered patients: <b>97.8%</b>.</p>
+        </div>
+      </div>
+
+      <figure class="plot">
+        <figcaption class="legend">
+          {order.map((k, i) => (
+            <span class={`lg ${i === 0 ? "me" : ""}`} style={`--k:${i}`}><i></i>{k}</span>
+          ))}
+        </figcaption>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="IDH accuracy against the share of patients answered, for GlioTRUST and four baselines">
+          {[0.86, 0.9, 0.94, 0.98, 1].map((t) => (
+            <g>
+              <line x1={PL} x2={W - PR} y1={y(t)} y2={y(t)} class="grid" />
+              <text x={PL - 8} y={y(t) + 4} text-anchor="end" class="tick">{(t * 100).toFixed(0)}%</text>
+            </g>
+          ))}
+          {[0.5, 0.6, 0.7, 0.8, 0.9, 1].map((t) => (
+            <text x={x(t)} y={H - 12} text-anchor="middle" class="tick">{(t * 100).toFixed(0)}%</text>
+          ))}
+          <text x={W - PR} y={H - 26} text-anchor="end" class="axl">patients answered →</text>
+          <text x={PL - 8} y={12} class="axl" text-anchor="end">↑</text><text x={PL} y={12} class="axl">IDH accuracy of the answered patients</text>
+          {order.slice().reverse().map((k) => (
+            <path d={path(curves[k])} class={`ln ${k === "GlioTRUST" ? "me" : ""}`} style={`--k:${order.indexOf(k)}`} pathLength="1" />
+          ))}
+          <line class="cursor" x1={x(0.8)} x2={x(0.8)} y1={PT} y2={H - PB} data-cursor />
+          {order.map((k, i) => (
+            <circle r={i === 0 ? 6 : 4} class={`pt ${i === 0 ? "me" : ""}`} style={`--k:${i}`} data-pt={k} cx={x(0.8)} cy={y(0.97)} />
+          ))}
+        </svg>
+        <p class="foot mono">
+          At 80% answered: GlioTRUST 97.8% · radiomics branch alone 96.4% · CatBoost 94.7% · GlioTRUST has the lowest area under the risk–coverage curve of all 12 models
+        </p>
+      </figure>
+    </div>
+  </div>
+  <script type="application/json" id="refer-data" set:html={JSON.stringify({ data, W, H, PL, PR, PT, PB, X0, Y0, Y1 })} />
+</section>
+
+<style>
+  .calc {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 1000px) {
+    .calc {
+      grid-template-columns: 380px minmax(0, 1fr);
+    }
+  }
+  .panel,
+  .plot {
+    background: var(--ink-2);
+    border: 1px solid var(--line-d);
+    border-radius: 28px;
+    padding: clamp(20px, 2.6vw, 34px);
+    margin: 0;
+  }
+  .lab {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-d);
+    display: block;
+  }
+  .big {
+    display: block;
+    font-size: clamp(3.4rem, 2.4rem + 3vw, 5rem);
+    line-height: 1;
+    font-weight: 300;
+    margin: 10px 0 18px;
+    color: var(--text-d);
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 34px;
+    background: transparent;
+    cursor: pointer;
+    --p: 60%;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--amber) var(--p), var(--ink-4) var(--p));
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 10px;
+    border-radius: 99px;
+    background: var(--ink-4);
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 10px;
+    border-radius: 99px;
+    background: var(--amber);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff8ea, #e6dccb);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.6),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.15);
+    border: 0;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff8ea, #e6dccb);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    border: 0;
+  }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.66rem;
+    color: var(--faint-d);
+    margin-top: 2px;
+  }
+  .per100 {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-d);
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 5px;
+    margin: 14px 0 20px;
+  }
+  .people i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sage);
+    transition: background 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .people i.ref {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--amber);
+  }
+  .people i.err {
+    background: var(--coral);
+    transform: scale(1.1);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0;
+  }
+  .stats dt {
+    font-size: 0.72rem;
+    color: var(--muted-d);
+  }
+  .stats dd {
+    margin: 4px 0 0;
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 300;
+  }
+  .cmp {
+    margin-top: 16px;
+    font-size: 0.86rem;
+    color: var(--muted-d);
+  }
+  .cmp b {
+    color: var(--text-d);
+    font-weight: 600;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 0.8rem;
+    color: var(--muted-d);
+    margin-bottom: 14px;
+  }
+  .lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lg i {
+    width: 18px;
+    height: 2px;
+    background: var(--c);
+  }
+  .lg.me {
+    color: var(--text-d);
+    font-weight: 600;
+  }
+  .lg,
+  .ln,
+  .pt {
+    --c: rgba(242, 237, 228, calc(0.62 - var(--k) * 0.09));
+  }
+  .lg.me,
+  .ln.me,
+  .pt.me {
+    --c: var(--amber);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .grid {
+    stroke: rgba(242, 237, 228, 0.07);
+  }
+  .tick {
+    font: 11px var(--mono);
+    fill: #7d786f;
+  }
+  .axl {
+    font: 11px var(--mono);
+    fill: #8f8a81;
+    letter-spacing: 0.04em;
+  }
+  .ln {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1.6;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2s var(--ease);
+  }
+  .ln.me {
+    stroke-width: 3;
+    filter: drop-shadow(0 0 8px rgba(233, 162, 59, 0.45));
+  }
+  .plot.in .ln,
+  [data-refer].in .ln {
+    stroke-dashoffset: 0;
+  }
+  .cursor {
+    stroke: rgba(242, 237, 228, 0.35);
+    stroke-dasharray: 3 4;
+  }
+  .pt {
+    fill: var(--ink);
+    stroke: var(--c);
+    stroke-width: 2;
+    transition: cx 0.25s var(--ease), cy 0.25s var(--ease);
+  }
+  .pt.me {
+    fill: var(--amber);
+  }
+  .foot {
+    margin-top: 12px;
+    font-size: 0.68rem;
+    color: var(--faint-d);
+    line-height: 1.6;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-refer]");
+  const raw = document.getElementById("refer-data");
+  if (root && raw) {
+    const cfg = JSON.parse(raw.textContent || "{}");
+    const data: Record<string, number[][]> = cfg.data;
+    const x = (c: number) => cfg.PL + ((c - cfg.X0) / (1 - cfg.X0)) * (cfg.W - cfg.PL - cfg.PR);
+    const y = (a: number) => cfg.PT + (1 - (Math.max(a, cfg.Y0) - cfg.Y0) / (cfg.Y1 - cfg.Y0)) * (cfg.H - cfg.PT - cfg.PB);
+    const acc = (k: string, c: number) => {
+      const pts = data[k];
+      let best = pts[0];
+      for (const p of pts) if (Math.abs(p[0] - c) < Math.abs(best[0] - c)) best = p;
+      return best[1];
+    };
+    const input = root.querySelector<HTMLInputElement>("[data-cov]")!;
+    const out = root.querySelector<HTMLElement>("[data-cov-out]")!;
+    const people = Array.from(root.querySelectorAll<HTMLElement>("[data-people] i"));
+    const cursor = root.querySelector<SVGLineElement>("[data-cursor]")!;
+    const set = (sel: string, v: string) => (root.querySelector<HTMLElement>(sel)!.textContent = v);
+    const update = () => {
+      const pct = Number(input.value);
+      const c = pct / 100;
+      input.style.setProperty("--p", `${((pct - 50) / 50) * 100}%`);
+      out.textContent = `${pct}%`;
+      const a = acc("GlioTRUST", c);
+      const errs = pct * (1 - a);
+      const others = Object.keys(data).filter((k) => k !== "GlioTRUST").map((k) => ({ k, e: pct * (1 - acc(k, c)) }));
+      others.sort((p, q) => p.e - q.e);
+      const best = others[0];
+      set("[data-answered]", String(pct));
+      set("[data-referred]", String(100 - pct));
+      set("[data-errors]", errs.toFixed(1));
+      root.querySelector<HTMLElement>("[data-cmp]")!.innerHTML =
+        `Accuracy on the answered patients: <b>${(a * 100).toFixed(1)}%</b>. The best baseline here, ${best.k.toLowerCase().replace("catboost", "CatBoost").replace("densenet", "DenseNet")}, would make <b>${best.e.toFixed(1)}</b> errors on the same number of answers.`;
+      const nErr = Math.round(errs);
+      people.forEach((p, i) => {
+        p.classList.toggle("ref", i >= pct);
+        p.classList.toggle("err", i < pct && i >= pct - nErr);
+      });
+      cursor.setAttribute("x1", String(x(c)));
+      cursor.setAttribute("x2", String(x(c)));
+      root.querySelectorAll<SVGCircleElement>("[data-pt]").forEach((pt) => {
+        const k = pt.dataset.pt!;
+        pt.setAttribute("cx", String(x(c)));
+        pt.setAttribute("cy", String(y(acc(k, c))));
+      });
+    };
+    input.addEventListener("input", update);
+    update();
+  }
+</script>

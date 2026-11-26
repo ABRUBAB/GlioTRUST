@@ -1,0 +1,176 @@
+---
+import { Picture } from "astro:assets";
+import photo from "../assets/about/photo.jpg";
+
+// e-mail addresses are assembled in the browser so simple scrapers do not harvest them
+const mails = [
+  ["rubab2712", "gmail.com"],
+  ["rubab2305101813", "diu.edu.bd"],
+];
+const links = [
+  { k: "GitHub", v: "github.com/ABRUBAB", href: "https://github.com/ABRUBAB" },
+  { k: "LinkedIn", v: "abdullah-rubab", href: "https://www.linkedin.com/in/abdullah-rubab-1a947a200" },
+  { k: "Google Scholar", v: "Publications and citations", href: "https://scholar.google.com/citations?user=Tm83UVUAAAAJ" },
+  { k: "ORCID", v: "0009-0003-5063-9320", href: "https://orcid.org/0009-0003-5063-9320" },
+];
+---
+
+<section id="about" class="dark pad cv about" aria-labelledby="about-title">
+  <div class="wrap grid">
+    <figure class="portrait" data-reveal>
+      <div class="ph" data-tilt>
+        <Picture
+          src={photo}
+          formats={["avif", "webp"]}
+          widths={[320, 480, 720]}
+          sizes="(min-width: 1000px) 32vw, 80vw"
+          alt="Portrait of Abdullah Rubab"
+          loading="lazy"
+        />
+      </div>
+    </figure>
+
+    <div class="info">
+      <p class="kicker" data-reveal>About</p>
+      <h2 id="about-title" data-reveal style="--i:1">Abdullah <em>Rubab</em></h2>
+      <p class="lead" data-reveal style="--i:2">Questions, collaborations or data to share? Get in touch.</p>
+
+      <ul class="links" role="list">
+        {links.map((l, i) => (
+          <li data-reveal style={`--i:${i + 2}`}>
+            <a href={l.href} target="_blank" rel="noopener me">
+              <span class="k mono">{l.k}</span>
+              <span class="v">{l.v}</span>
+              <span class="arr" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+        {mails.map(([u, d], i) => (
+          <li data-reveal style={`--i:${i + 6}`}>
+            <a href="#contact" data-mail-u={u} data-mail-d={d}>
+              <span class="k mono">E-mail</span>
+              <span class="v" data-mail-text>{u} [at] {d}</span>
+              <span class="arr" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button class="btn" type="button" data-open-contact data-magnetic data-reveal style="--i:8">Send a message <span class="arr">→</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: clamp(40px, 6vw, 100px);
+    grid-template-columns: 1fr;
+    align-items: center;
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+  .portrait {
+    margin: 0;
+    perspective: 1200px;
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
+  }
+  .ph {
+    position: relative;
+    border-radius: 30px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: var(--ink-3);
+    box-shadow:
+      0 0 0 1px var(--line-d),
+      0 50px 100px -40px #000;
+  }
+  .ph::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(15, 17, 19, 0.55));
+    pointer-events: none;
+  }
+  .ph :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    filter: grayscale(0.15) contrast(1.03);
+  }
+  h2 {
+    font-size: clamp(2.8rem, 1.6rem + 5vw, 6rem);
+    margin: 16px 0 18px;
+  }
+  h2 em {
+    color: var(--amber);
+  }
+  .links {
+    list-style: none;
+    margin: 36px 0 32px;
+    padding: 0;
+    border-top: 1px solid var(--line-d);
+  }
+  .links a {
+    display: grid;
+    grid-template-columns: 150px 1fr 30px;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--line-d);
+    text-decoration: none;
+    transition: padding 0.5s var(--ease), background 0.4s;
+  }
+  .links a:hover {
+    padding-left: 14px;
+    background: linear-gradient(90deg, rgba(233, 162, 59, 0.07), transparent);
+  }
+  .k {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-d);
+  }
+  .v {
+    font-size: 1.02rem;
+    overflow-wrap: anywhere;
+  }
+  .arr {
+    color: var(--amber);
+    text-align: right;
+    transition: transform 0.5s var(--ease);
+  }
+  .links a:hover .arr {
+    transform: translate(3px, -3px);
+  }
+  @media (max-width: 560px) {
+    .links a {
+      grid-template-columns: 1fr 24px;
+      gap: 2px 10px;
+    }
+    .k {
+      grid-column: 1;
+    }
+    .v {
+      grid-column: 1;
+    }
+    .arr {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("[data-mail-u]").forEach((a) => {
+    const addr = `${a.dataset.mailU}@${a.dataset.mailD}`;
+    a.href = `mailto:${addr}`;
+    const t = a.querySelector("[data-mail-text]");
+    if (t) t.textContent = addr;
+  });
+</script>

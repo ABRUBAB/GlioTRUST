@@ -1,0 +1,132 @@
+---
+const year = 2026;
+---
+
+<footer class="foot dark cv">
+  <div class="wrap">
+    <div class="top">
+      <p class="big">Glio<b>TRUST</b></p>
+      <p class="disc">
+        Research software. Not a medical device. Not for diagnosis or treatment decisions. Predictions must be confirmed by
+        tissue testing.
+      </p>
+    </div>
+    <div class="cols">
+      <nav aria-label="Footer">
+        <p class="mono h">Site</p>
+        <a href="/#how">How it works</a>
+        <a href="/#results">Results</a>
+        <a href="/#demo">Demo</a>
+        <a href="/#about">About</a>
+      </nav>
+      <nav aria-label="Resources">
+        <p class="mono h">Open</p>
+        <a href="https://github.com/ABRUBAB/GlioTRUST" target="_blank" rel="noopener">Code (MIT)</a>
+        <a href="https://huggingface.co/ABRUBAB/GlioTRUST" target="_blank" rel="noopener">Model (CC BY-NC 4.0)</a>
+        <a href="https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo" target="_blank" rel="noopener">Demo Space</a>
+      </nav>
+      <nav aria-label="Legal">
+        <p class="mono h">Legal</p>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms of use</a>
+        <a href="#contact" data-open-contact>Contact</a>
+      </nav>
+      <div class="credits">
+        <p class="mono h">Data</p>
+        <p>
+          TCGA-GBM and TCGA-LGG with BraTS labels, UCSF-PDGM, UPENN-GBM and UTSW-Glioma, all through The Cancer Imaging
+          Archive. We thank everyone who shared them.
+        </p>
+      </div>
+    </div>
+    <div class="bottom mono">
+      <span>© {year} Abdullah Rubab</span>
+      <span>No cookies · no trackers</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line-d);
+    padding: clamp(56px, 8vw, 110px) 0 calc(26px + env(safe-area-inset-bottom));
+  }
+  .top {
+    display: grid;
+    gap: 20px;
+    padding-bottom: 46px;
+    border-bottom: 1px solid var(--line-d);
+  }
+  @media (min-width: 900px) {
+    .top {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+  }
+  .big {
+    font-family: var(--display);
+    font-size: clamp(3.2rem, 2rem + 6vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-weight: 300;
+  }
+  .big b {
+    font-weight: 600;
+    color: var(--amber);
+  }
+  .disc {
+    color: var(--muted-d);
+    max-width: 52ch;
+    font-size: 0.92rem;
+  }
+  .cols {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 40px 0;
+  }
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr 1fr 1fr 1.6fr;
+    }
+  }
+  .h {
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint-d);
+    margin-bottom: 12px;
+  }
+  nav a {
+    display: block;
+    padding: 5px 0;
+    color: var(--muted-d);
+    text-decoration: none;
+    font-size: 0.92rem;
+    transition: color 0.3s;
+  }
+  nav a:hover {
+    color: var(--text-d);
+  }
+  .credits {
+    grid-column: 1 / -1;
+    color: var(--muted-d);
+    font-size: 0.86rem;
+  }
+  @media (min-width: 900px) {
+    .credits {
+      grid-column: auto;
+    }
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--faint-d);
+    padding-top: 22px;
+    border-top: 1px solid var(--line-d);
+  }
+</style>

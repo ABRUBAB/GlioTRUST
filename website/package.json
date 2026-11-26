@@ -1,0 +1,16 @@
+{
+  "name": "gliotrust-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@gradio/client": "2.8.0",
+    "astro": "5.18.2",
+    "sharp": "0.34.5"
+  }
+}
