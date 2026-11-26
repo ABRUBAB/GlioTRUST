@@ -1,0 +1,79 @@
+---
+import site from "../data/site.json";
+const s = site.study;
+const items = [
+  { n: s.patients, label: "patients with pre-operative MRI, from four public cohorts" },
+  { n: s.hospitals, label: "hospitals, each held out in turn and never seen in training" },
+  { n: s.baselines, label: "baselines on the same patients, folds and seeds — all lower for IDH and CNS5 type" },
+  { n: s.locked_n, label: "new patients in a locked test cohort, scored exactly once" },
+];
+---
+
+<section id="numbers" class="numbers dark" aria-label="The study in numbers">
+  <div class="wrap">
+    <ul>
+      {items.map((it, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <span class="num big" data-count={it.n}>{it.n.toLocaleString("en-US")}</span>
+          <p>{it.label}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .numbers {
+    border-block: 1px solid var(--line-d);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  li {
+    padding: clamp(28px, 4vw, 52px) clamp(14px, 2.4vw, 36px);
+    border-left: 1px solid var(--line-d);
+  }
+  li:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line-d);
+  }
+  .big {
+    display: block;
+    font-size: clamp(3rem, 2rem + 4.4vw, 6.2rem);
+    line-height: 0.95;
+    font-weight: 300;
+    color: var(--text-d);
+    font-variation-settings: "opsz" 144;
+  }
+  li:first-child .big {
+    color: var(--amber);
+  }
+  p {
+    margin-top: 14px;
+    color: var(--muted-d);
+    font-size: 0.92rem;
+    max-width: 30ch;
+  }
+  @media (min-width: 960px) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    li,
+    li:nth-child(odd) {
+      border-left: 1px solid var(--line-d);
+      padding-left: clamp(14px, 2.4vw, 36px);
+      border-bottom: 0 !important;
+    }
+    li:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
+</style>

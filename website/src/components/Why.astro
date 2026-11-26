@@ -1,0 +1,257 @@
+---
+const leaves = [
+  {
+    cls: "c-gbm",
+    name: "Glioblastoma",
+    rule: "IDH-wildtype",
+    n: 1428,
+    text: "The most common and most aggressive type. Treated with maximal resection and chemoradiotherapy.",
+  },
+  {
+    cls: "c-astro",
+    name: "Astrocytoma",
+    rule: "IDH-mutant · 1p/19q intact",
+    n: 226,
+    text: "Younger patients, slower course. IDH inhibitors such as vorasidenib now change treatment.",
+  },
+  {
+    cls: "c-oligo",
+    name: "Oligo­dendroglioma",
+    rule: "IDH-mutant · 1p/19q codeleted",
+    n: 89,
+    text: "The rarest and longest-surviving type. Chemotherapy sensitive; the hardest for every model.",
+  },
+];
+const total = leaves.reduce((a, l) => a + l.n, 0);
+---
+
+<section id="why" class="light pad cv" aria-labelledby="why-title">
+  <div class="wrap layout">
+    <div class="text">
+      <p class="kicker" data-reveal>The problem</p>
+      <h2 id="why-title" data-reveal style="--i:1">
+        Three tumour types. One scan. A decision that today <em>waits for tissue.</em>
+      </h2>
+      <div class="cols" data-reveal style="--i:2">
+        <p>
+          Since 2021 the WHO classifies adult diffuse gliomas by two molecular markers: the IDH mutation and the 1p/19q
+          codeletion. Both are measured on tumour tissue, so the type is known only after surgery or a biopsy.
+        </p>
+        <p>
+          Every patient, however, has an MRI first. If the markers can be read from that scan, the surgeon, the
+          oncologist and the patient can plan earlier. The model must be right at hospitals it has never seen, and it
+          must say when it does not know.
+        </p>
+      </div>
+    </div>
+
+    <figure class="tree" data-reveal style="--i:2" aria-label="WHO CNS5 decision tree for adult diffuse glioma">
+      <div class="root mono">Adult diffuse glioma</div>
+      <svg class="links" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M300 0 V40 H100 V120 M300 40 H400 V120" />
+      </svg>
+      <div class="split">
+        <span class="q mono">IDH-wildtype</span>
+        <div class="right">
+          <span class="q mono">IDH-mutant → 1p/19q?</span>
+          <svg class="links small" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M150 0 V22 H75 V60 M150 22 H225 V60" />
+          </svg>
+        </div>
+      </div>
+      <div class="leaves">
+        {leaves.map((l, i) => (
+          <article class={`leaf ${l.cls}`} data-tilt tabindex="0" style={`--i:${i}`}>
+            <header>
+              <span class="dot"></span>
+              <span class="mono rule">{l.rule}</span>
+            </header>
+            <h3>{l.name}</h3>
+            <p>{l.text}</p>
+            <div class="share" aria-label={`${l.n} of ${total} patients in this study`}>
+              <span class="bar"><i style={`width:${((l.n / total) * 100).toFixed(1)}%`}></i></span>
+              <span class="mono">{l.n.toLocaleString("en-US")} patients · {((l.n / total) * 100).toFixed(0)}%</span>
+            </div>
+          </article>
+        ))}
+      </div>
+      <figcaption class="mono">Patients with a known CNS5 type in this study (n = {total.toLocaleString("en-US")})</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    gap: clamp(48px, 7vw, 110px);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 1100px) {
+    .layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+    }
+    .text {
+      position: sticky;
+      top: calc(var(--nav-h) + 40px);
+    }
+  }
+  h2 {
+    margin: 18px 0 34px;
+  }
+  h2 em {
+    color: #9c3d2a;
+  }
+  .cols {
+    display: grid;
+    gap: 18px;
+    color: var(--muted-l);
+    max-width: 56ch;
+  }
+  .tree {
+    margin: 0;
+    background: var(--paper);
+    border-radius: 28px;
+    padding: clamp(20px, 3vw, 40px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 30px 70px -40px rgba(70, 50, 20, 0.35);
+    border: 1px solid var(--line-l);
+  }
+  .root {
+    text-align: center;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bone);
+    width: max-content;
+    margin: 0 auto;
+  }
+  .links {
+    width: 100%;
+    height: 54px;
+    display: block;
+  }
+  .links path {
+    fill: none;
+    stroke: rgba(21, 24, 27, 0.3);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .links.small {
+    height: 30px;
+  }
+  .split > .q,
+  .right > .q {
+    justify-self: center;
+    align-self: start;
+  }
+  .split {
+    display: grid;
+    justify-items: center;
+    grid-template-columns: 1fr 2fr;
+    text-align: center;
+    margin-top: -4px;
+  }
+  .q {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--muted-l);
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-l);
+    background: var(--bone);
+  }
+  .leaves {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .leaf {
+    position: relative;
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    border: 1px solid var(--line-l);
+    box-shadow: 0 18px 40px -30px rgba(40, 30, 10, 0.5);
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    outline: none;
+  }
+  .leaf::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    border-radius: 18px 18px 0 0;
+    background: var(--c);
+  }
+  .leaf:focus-visible {
+    box-shadow: 0 0 0 2px var(--c);
+  }
+  .leaf header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rule {
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    color: var(--muted-l);
+    line-height: 1.3;
+  }
+  .leaf h3 {
+    font-size: clamp(1.05rem, 0.9rem + 0.45vw, 1.3rem);
+    hyphens: manual;
+  }
+  .leaf p {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--muted-l);
+  }
+  .share {
+    display: grid;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .share .bar {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--bone-2);
+    overflow: hidden;
+  }
+  .share i {
+    display: block;
+    height: 100%;
+    background: var(--c);
+    border-radius: inherit;
+  }
+  .share .mono {
+    font-size: 0.68rem;
+    color: var(--muted-l);
+  }
+  figcaption {
+    margin-top: 18px;
+    font-size: 0.68rem;
+    color: var(--muted-l);
+    text-align: center;
+  }
+  @media (max-width: 720px) {
+    .leaves {
+      grid-template-columns: 1fr;
+    }
+    .links,
+    .split {
+      display: none;
+    }
+    .root {
+      margin-bottom: 14px;
+    }
+  }
+</style>

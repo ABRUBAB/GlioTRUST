@@ -1,0 +1,318 @@
+<dialog class="modal" id="contact" aria-labelledby="ct-title" data-contact>
+  <form class="box" method="dialog" data-contact-form>
+    <header>
+      <div>
+        <p class="mono lab">Contact</p>
+        <h2 id="ct-title">Write to <em>Abdullah</em></h2>
+      </div>
+      <button class="x" type="button" data-contact-close aria-label="Close">✕</button>
+    </header>
+    <div class="fields" data-form-fields>
+      <label><span class="mono lab">Your name</span><input name="name" required autocomplete="name" /></label>
+      <label><span class="mono lab">Subject</span>
+        <select name="subject">
+          <option>Question about GlioTRUST</option>
+          <option>Collaboration</option>
+          <option>Data or validation cohort</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <label class="wide"><span class="mono lab">Message</span><textarea name="message" rows="5" required></textarea></label>
+    </div>
+    <p class="note">This opens your own e-mail app with the message filled in. Nothing is sent through this site.</p>
+    <div class="acts" data-form-acts>
+      <button class="btn" type="submit" data-send>Open in my e-mail <span class="arr">→</span></button>
+    </div>
+    <div class="done" data-done hidden>
+      <p class="num">✓</p>
+      <p>Your e-mail app should now be open with the message ready to send.</p>
+      <button class="btn ghost small" type="button" data-contact-close>Close</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="dock" aria-label="Quick actions" data-dock>
+  <button type="button" class="q" data-open-demo aria-label="Open the live demo"><span>▶</span><em>Demo</em></button>
+  <a class="q" href="https://github.com/ABRUBAB/GlioTRUST" target="_blank" rel="noopener" aria-label="Code on GitHub"><span>{"</>"}</span><em>Code</em></a>
+  <button type="button" class="q" data-open-contact aria-label="Contact"><span>✉</span><em>Contact</em></button>
+</div>
+
+<div class="toast glass" role="region" aria-label="Privacy notice" data-toast hidden>
+  <p>
+    <b>No cookies, no trackers.</b> The demo sends scans to Hugging Face only when you press Run.
+    <a href="/privacy">Privacy</a>
+  </p>
+  <div class="ta">
+    <button class="btn small" type="button" data-toast-ok>Got it</button>
+  </div>
+</div>
+
+<style>
+  .modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 26px;
+    background: var(--ink-2);
+    color: var(--text-d);
+    box-shadow: 0 60px 140px -30px #000;
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.6s var(--ease),
+      overlay 0.6s allow-discrete,
+      display 0.6s allow-discrete;
+  }
+  .modal[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+  }
+  .modal::backdrop {
+    background: rgba(8, 9, 10, 0.6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .box {
+    padding: 26px;
+    display: grid;
+    gap: 18px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h2 {
+    font-size: 2rem;
+    margin-top: 6px;
+  }
+  h2 em {
+    color: var(--amber);
+  }
+  .lab {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-d);
+  }
+  .x {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line-d2);
+    background: transparent;
+    cursor: pointer;
+  }
+  .fields {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .fields label {
+    display: grid;
+    gap: 6px;
+  }
+  .fields .wide {
+    grid-column: 1 / -1;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--line-d2);
+    background: var(--ink-3);
+    padding: 12px 14px;
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.45);
+  }
+  textarea {
+    resize: vertical;
+  }
+  @media (max-width: 520px) {
+    .fields {
+      grid-template-columns: 1fr;
+    }
+  }
+  .note {
+    font-size: 0.8rem;
+    color: var(--muted-d);
+  }
+  .done {
+    text-align: center;
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    padding: 20px 0;
+  }
+  .done .num {
+    font-size: 3rem;
+    color: var(--sage);
+  }
+  .dock {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 70;
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(21, 24, 27, 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 50px -20px #000;
+    transform: translateY(140%);
+    transition: transform 0.7s var(--ease);
+  }
+  .dock.show {
+    transform: none;
+  }
+  @media (min-width: 1100px) {
+    .dock {
+      display: none;
+    }
+  }
+  .q {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--text-d);
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 0.84rem;
+    transition: background 0.3s;
+  }
+  .q:hover {
+    background: rgba(242, 237, 228, 0.08);
+  }
+  .q span {
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .q em {
+    font-style: normal;
+  }
+  @media (max-width: 520px) {
+    .q em {
+      display: none;
+    }
+    .q {
+      width: 44px;
+      justify-content: center;
+      padding: 0;
+    }
+  }
+  .toast {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 75;
+    width: min(420px, calc(100vw - 32px));
+    padding: 16px 18px;
+    border-radius: 20px;
+    color: var(--text-d);
+    font-size: 0.86rem;
+    display: grid;
+    gap: 12px;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease), transform 0.7s var(--ease);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: none;
+  }
+  .toast a {
+    color: var(--amber-2);
+  }
+  .ta {
+    display: flex;
+    justify-content: flex-end;
+  }
+  @media (max-width: 640px) {
+    .toast {
+      bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>("[data-contact]");
+  if (dlg) {
+    const form = dlg.querySelector<HTMLFormElement>("[data-contact-form]")!;
+    const reset = () => {
+      form.querySelector<HTMLElement>("[data-done]")!.hidden = true;
+      form.querySelector<HTMLElement>("[data-form-fields]")!.hidden = false;
+      form.querySelector<HTMLElement>("[data-form-acts]")!.hidden = false;
+    };
+    document.querySelectorAll<HTMLElement>("[data-open-contact]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.preventDefault();
+        reset();
+        dlg.showModal();
+      }),
+    );
+    dlg.querySelectorAll("[data-contact-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+    dlg.addEventListener("click", (e) => e.target === dlg && dlg.close());
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const d = new FormData(form);
+      const to = ["rubab2712", "gmail.com"].join("@");
+      const body = `${d.get("message")}\n\n— ${d.get("name")}`;
+      location.href = `mailto:${to}?subject=${encodeURIComponent(String(d.get("subject")))}&body=${encodeURIComponent(body)}`;
+      form.querySelector<HTMLElement>("[data-form-fields]")!.hidden = true;
+      form.querySelector<HTMLElement>("[data-form-acts]")!.hidden = true;
+      form.querySelector<HTMLElement>("[data-done]")!.hidden = false;
+    });
+  }
+
+  // quick-action dock appears after the hero
+  const dock = document.querySelector<HTMLElement>("[data-dock]");
+  if (dock) {
+    const onScroll = () => dock.classList.toggle("show", scrollY > innerHeight * 0.8);
+    addEventListener("scroll", onScroll, { passive: true });
+    requestAnimationFrame(onScroll);
+  }
+
+  // privacy notice, shown once (the choice is remembered on this device only)
+  const toast = document.querySelector<HTMLElement>("[data-toast]");
+  if (toast) {
+    let seen = false;
+    try {
+      seen = localStorage.getItem("gt-privacy") === "1";
+    } catch {
+      /* storage blocked: show the notice */
+    }
+    if (!seen) {
+      setTimeout(() => {
+        toast.hidden = false;
+        requestAnimationFrame(() => toast.classList.add("show"));
+      }, 1800);
+    }
+    toast.querySelector("[data-toast-ok]")!.addEventListener("click", () => {
+      try {
+        localStorage.setItem("gt-privacy", "1");
+      } catch {
+        /* ignore */
+      }
+      toast.classList.remove("show");
+      setTimeout(() => (toast.hidden = true), 600);
+    });
+  }
+</script>

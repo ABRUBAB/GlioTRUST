@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import Prose from "../components/Prose.astro";
+---
+<Base title="Privacy — GlioTRUST" path="/privacy" description="How the GlioTRUST website and demo handle data.">
+  <Prose kicker="Privacy" title="Privacy policy" updated="26 November 2026">
+    <p>This website presents the GlioTRUST research project. It is run by Abdullah Rubab, who is responsible for this page. We collect as little as possible.</p>
+    <h2>The website</h2>
+    <ul>
+      <li>No cookies, no analytics and no third-party trackers are used.</li>
+      <li>The site is hosted by Vercel. To deliver pages and protect against abuse, Vercel processes technical data such as IP addresses in its server logs, under its own privacy policy.</li>
+      <li>Your choice on the privacy notice is remembered in your own browser only (local storage) and never sent to us.</li>
+    </ul>
+    <h2>The live demo</h2>
+    <ul>
+      <li>The demo runs on Hugging Face Spaces. Files reach Hugging Face only when you press Run; example patients send no files.</li>
+      <li>Uploaded scans, age and sex are processed in memory to compute the prediction and are not kept by GlioTRUST. Hugging Face processes the request under its own privacy policy.</li>
+      <li>Upload only de-identified scans. Never upload names, dates of birth, hospital numbers or images with burned-in identifiers.</li>
+    </ul>
+    <h2>Contact form</h2>
+    <p>The contact form opens your own e-mail app; nothing is sent through this website. If you write to us, we use your e-mail only to reply.</p>
+    <h2>Your rights</h2>
+    <p>Under the GDPR you may ask what data we hold about you, and ask us to correct or delete it. Write to the address on the <a href="/#about">About</a> section.</p>
+  </Prose>
+</Base>

@@ -1,0 +1,358 @@
+---
+const steps = [
+  {
+    t: "Four routine sequences and a tumour mask",
+    d: "T1, contrast-enhanced T1, T2 and FLAIR, skull-stripped and aligned as in BraTS. The mask marks the necrotic core, the enhancing rim and the oedema; it can be drawn by a clinician or predicted automatically.",
+  },
+  {
+    t: "A 3-D image network",
+    d: "A 3-D DenseNet-121 reads the four sequences and the mask as five channels, together with age and sex. Three networks trained with different seeds are averaged.",
+  },
+  {
+    t: "Shells around the tumour margin",
+    d: "Glioma cells spread beyond the visible edge. GlioTRUST measures two rims inside the tumour and five shells outside it, up to 25 mm from the margin, on every sequence: 155 features of how sharply the abnormal signal fades into normal brain.",
+  },
+  {
+    t: "A radiomics branch with a tabular foundation model",
+    d: "3,959 radiomic features of the tumour sub-regions and the shells go to TabPFN, a pretrained model for tables, for IDH and grade; a strongly regularised logistic model handles 1p/19q.",
+  },
+  {
+    t: "Fusion that respects the WHO rules",
+    d: "The two branches are combined on the logit scale with fixed weights. A hierarchical output makes the IDH, 1p/19q and CNS5-type predictions agree with the WHO 2021 classification.",
+  },
+  {
+    t: "Answer — or refer to a clinician",
+    d: "A conformal rule turns the probabilities into a set of possible answers. If more than one type stays possible, GlioTRUST does not guess: it refers the patient.",
+  },
+];
+---
+
+<section id="how" class="how dark pad cv" aria-labelledby="how-title" data-how data-step="0">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-reveal>How it works</p>
+        <h2 id="how-title" data-reveal style="--i:1">Two ways of looking at a tumour, <em>one honest answer.</em></h2>
+      </div>
+      <p class="side" data-reveal style="--i:2">
+        A deep network sees spatial patterns; radiomics measures texture and the zone around the margin. They make
+        different mistakes, so together they make fewer.
+      </p>
+    </div>
+
+    <div class="stage">
+      <div class="visual">
+        <svg viewBox="0 0 560 600" role="img" aria-labelledby="how-svg-t">
+          <title id="how-svg-t">Pipeline of GlioTRUST from MRI to answer or refer</title>
+          <defs>
+            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="8" result="b"></feGaussianBlur>
+              <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+            </filter>
+          </defs>
+          <!-- connectors -->
+          <g class="wires">
+            <path class="w w12" d="M280 104 V132 H150 V164"></path>
+            <path class="w w13" d="M280 104 V132 H410 V164"></path>
+            <path class="w w34" d="M410 254 V282"></path>
+            <path class="w w25" d="M150 254 V372 H250"></path>
+            <path class="w w45" d="M410 372 V392 H310"></path>
+            <path class="w w56" d="M280 432 V470"></path>
+          </g>
+          <!-- 1 inputs -->
+          <g class="node n1">
+            <rect x="96" y="22" width="368" height="82" rx="18" class="box"></rect>
+            {["T1", "T1c", "T2", "FLAIR", "Mask"].map((s, i) => (
+              <g transform={`translate(${116 + i * 68} 38)`}>
+                <rect width="56" height="50" rx="10" class={`tile ${i === 4 ? "mask" : ""}`}></rect>
+                <text x="28" y="31" text-anchor="middle" class="tl">{s}</text>
+              </g>
+            ))}
+          </g>
+          <!-- 2 image network -->
+          <g class="node n2">
+            <rect x="40" y="164" width="220" height="90" rx="18" class="box"></rect>
+            <text x="60" y="194" class="lbl">IMAGE NETWORK</text>
+            <text x="60" y="222" class="ttl">3-D DenseNet-121</text>
+            <text x="60" y="242" class="sub">+ age and sex · 3 seeds</text>
+            {[0, 1, 2, 3].map((i) => <rect x={196 + i * 13} y={196 - i * 4} width="9" height={26 + i * 8} rx="2" class="layer" />)}
+          </g>
+          <!-- 3 shells -->
+          <g class="node n3">
+            <rect x="300" y="164" width="220" height="90" rx="18" class="box"></rect>
+            <text x="320" y="194" class="lbl">PERITUMORAL SHELLS</text>
+            <text x="320" y="222" class="ttl">−6 to +25 mm</text>
+            <text x="320" y="242" class="sub">7 shells · 155 features</text>
+            {[22, 17, 12, 8].map((r, i) => <circle cx="482" cy="209" r={r} class={`ring r${i}`} />)}
+            <circle cx="482" cy="209" r="5" class="core"></circle>
+          </g>
+          <!-- 4 radiomics branch -->
+          <g class="node n4">
+            <rect x="300" y="282" width="220" height="90" rx="18" class="box"></rect>
+            <text x="320" y="312" class="lbl">RADIOMICS BRANCH</text>
+            <text x="320" y="340" class="ttl">TabPFN · 3,959 features</text>
+            <text x="320" y="360" class="sub">logistic model for 1p/19q</text>
+          </g>
+          <!-- 5 fusion -->
+          <g class="node n5">
+            <rect x="160" y="352" width="240" height="80" rx="40" class="box pill"></rect>
+            <text x="280" y="386" text-anchor="middle" class="lbl">LOGIT FUSION · WHO RULES</text>
+            <g transform="translate(193 400)">
+              <circle cx="0" cy="6" r="5" class="cls gbm"></circle><text x="10" y="10" class="chip">GBM</text>
+              <circle cx="66" cy="6" r="5" class="cls astro"></circle><text x="76" y="10" class="chip">Astro</text>
+              <circle cx="136" cy="6" r="5" class="cls oligo"></circle><text x="146" y="10" class="chip">Oligo</text>
+            </g>
+          </g>
+          <!-- 6 answer or refer -->
+          <g class="node n6">
+            <rect x="110" y="470" width="340" height="104" rx="18" class="box"></rect>
+            <text x="130" y="500" class="lbl">CONFORMAL DECISION</text>
+            <g transform="translate(130 516)">
+              <rect width="140" height="40" rx="20" class="ans"></rect>
+              <text x="70" y="25" text-anchor="middle" class="at">Answer</text>
+              <rect x="160" width="140" height="40" rx="20" class="ref"></rect>
+              <text x="230" y="25" text-anchor="middle" class="rt">Refer</text>
+            </g>
+          </g>
+        </svg>
+        <p class="counter mono" aria-hidden="true"><b data-how-n>01</b> / 06</p>
+      </div>
+
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li data-how-step={i + 1}>
+            <span class="mono n">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 1000px) {
+    .stage {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(40px, 6vw, 100px);
+    }
+  }
+  .visual {
+    position: sticky;
+    top: calc(var(--nav-h) + 8px);
+    z-index: 2;
+    align-self: start;
+    background: radial-gradient(120% 90% at 50% 0%, #1b1f23, var(--ink-2));
+    border: 1px solid var(--line-d);
+    border-radius: 28px;
+    padding: clamp(12px, 2.4vw, 28px);
+    box-shadow: 0 40px 100px -50px #000;
+  }
+  @media (max-width: 999px) {
+    .visual {
+      max-height: 44svh;
+    }
+    .visual svg {
+      max-height: calc(44svh - 40px);
+      margin-inline: auto;
+    }
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .box {
+    fill: #191c20;
+    stroke: rgba(242, 237, 228, 0.12);
+    stroke-width: 1;
+    transition: stroke 0.6s var(--ease), fill 0.6s var(--ease), filter 0.6s var(--ease);
+  }
+  .tile {
+    fill: #23272c;
+    stroke: rgba(242, 237, 228, 0.1);
+  }
+  .tile.mask {
+    fill: rgba(134, 168, 147, 0.18);
+    stroke: rgba(134, 168, 147, 0.5);
+  }
+  .tl,
+  .chip {
+    font: 500 12px var(--mono);
+    fill: #cfc8bc;
+  }
+  .lbl {
+    font: 500 10.5px var(--mono);
+    letter-spacing: 0.12em;
+    fill: #8b867e;
+  }
+  .ttl {
+    font: 400 19px var(--display);
+    fill: #ede7dc;
+  }
+  .sub {
+    font: 400 12.5px var(--sans);
+    fill: #8b867e;
+  }
+  .layer {
+    fill: rgba(242, 237, 228, 0.14);
+    transition: fill 0.6s var(--ease);
+  }
+  .ring {
+    fill: none;
+    stroke: rgba(233, 162, 59, 0.35);
+    stroke-width: 1.3;
+    transition: stroke 0.6s var(--ease);
+  }
+  .ring.r2,
+  .ring.r3 {
+    stroke: rgba(212, 97, 74, 0.4);
+  }
+  .core {
+    fill: rgba(242, 237, 228, 0.5);
+  }
+  .cls.gbm {
+    fill: var(--coral);
+  }
+  .cls.astro {
+    fill: var(--sage);
+  }
+  .cls.oligo {
+    fill: var(--slate);
+  }
+  .ans {
+    fill: rgba(134, 168, 147, 0.16);
+    stroke: rgba(134, 168, 147, 0.55);
+  }
+  .ref {
+    fill: rgba(233, 162, 59, 0.12);
+    stroke: rgba(233, 162, 59, 0.55);
+  }
+  .at {
+    font: 600 14px var(--sans);
+    fill: #bcd4c4;
+  }
+  .rt {
+    font: 600 14px var(--sans);
+    fill: #f4bf6d;
+  }
+  .w {
+    fill: none;
+    stroke: rgba(242, 237, 228, 0.16);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 5;
+    transition: stroke 0.6s var(--ease);
+  }
+  .node {
+    transition: opacity 0.6s var(--ease);
+  }
+  /* the active step lights up; the others dim */
+  [data-how][data-step]:not([data-step="0"]) .node {
+    opacity: 0.38;
+  }
+  [data-step="1"] .n1,
+  [data-step="2"] .n2,
+  [data-step="3"] .n3,
+  [data-step="4"] .n4,
+  [data-step="5"] .n5,
+  [data-step="6"] .n6 {
+    opacity: 1 !important;
+  }
+  [data-step="1"] .n1 .box,
+  [data-step="2"] .n2 .box,
+  [data-step="3"] .n3 .box,
+  [data-step="4"] .n4 .box,
+  [data-step="5"] .n5 .box,
+  [data-step="6"] .n6 .box {
+    stroke: var(--amber);
+    fill: #1f1c17;
+    filter: url(#glow);
+  }
+  [data-step="2"] .layer {
+    fill: rgba(233, 162, 59, 0.7);
+  }
+  [data-step="3"] .ring {
+    stroke: var(--amber);
+    animation: ripple 2.4s var(--ease) infinite;
+    transform-origin: 482px 209px;
+  }
+  [data-step="3"] .ring.r2,
+  [data-step="3"] .ring.r3 {
+    stroke: var(--coral);
+  }
+  [data-step="2"] .w12,
+  [data-step="3"] .w13,
+  [data-step="4"] .w34,
+  [data-step="5"] .w25,
+  [data-step="5"] .w45,
+  [data-step="6"] .w56 {
+    stroke: var(--amber);
+    animation: flow 1s linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+  @keyframes ripple {
+    50% {
+      transform: scale(1.12);
+    }
+  }
+  .counter {
+    margin: 10px 4px 0;
+    font-size: 0.72rem;
+    color: var(--faint-d);
+    letter-spacing: 0.1em;
+  }
+  .counter b {
+    color: var(--amber);
+    font-weight: 500;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .steps li {
+    min-height: 62svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding-block: 32px;
+    border-top: 1px solid var(--line-d);
+    opacity: 0.32;
+    transition: opacity 0.6s var(--ease);
+  }
+  .steps li.on {
+    opacity: 1;
+  }
+  .steps li:last-child {
+    min-height: 52svh;
+  }
+  .n {
+    font-size: 0.78rem;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+  }
+  .steps h3 {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem);
+    max-width: 18ch;
+  }
+  .steps p {
+    color: var(--muted-d);
+    max-width: 48ch;
+  }
+  @media (max-width: 999px) {
+    .steps li {
+      min-height: 46svh;
+    }
+  }
+</style>

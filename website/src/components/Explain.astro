@@ -1,0 +1,336 @@
+---
+import { getImage } from "astro:assets";
+import site from "../data/site.json";
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/xai/*.png", { eager: true });
+const src = (id: string, kind: string) => files[`../assets/xai/${id}_${kind}.png`].default;
+const cases = await Promise.all(
+  site.xai.map(async (c) => ({
+    ...c,
+    mri: (await getImage({ src: src(c.id, "mri"), format: "webp", width: 640, quality: 82 })).src,
+    cam: (await getImage({ src: src(c.id, "cam"), format: "webp", width: 640, quality: 82 })).src,
+    thumb: (await getImage({ src: src(c.id, "cam"), format: "webp", width: 144, quality: 70 })).src,
+  })),
+);
+const first = cases[0];
+const h = site.headline;
+const verdict = (c: (typeof cases)[number]) =>
+  `${c.correct ? "Correct" : "Missed"} · p(IDH-mutant) ${c.p_idh.toFixed(2)}`;
+---
+
+<section id="explain" class="light pad cv" aria-labelledby="xai-title">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-reveal>Explanations</p>
+        <h2 id="xai-title" data-reveal style="--i:1">See where the network <em>looked.</em></h2>
+      </div>
+      <p class="side" data-reveal style="--i:2">
+        Drag across the scan to reveal the HiResCAM map of the image network. Patients from all four held-out
+        hospitals, including one the network got wrong.
+      </p>
+    </div>
+
+    <div class="xai" data-reveal style="--i:2" data-xai>
+      <div class="viewer">
+        <div class="cmp" data-cmp style="--x:50%">
+          <img class="base" src={first.mri} width="640" height="640" alt="" data-mri loading="lazy" decoding="async" />
+          <img class="top" src={first.cam} width="640" height="640" alt="" data-cam loading="lazy" decoding="async" />
+          <div class="handle" aria-hidden="true"><span>⟷</span></div>
+          <span class="tag l mono" aria-hidden="true">Heat map</span>
+          <span class="tag r mono" aria-hidden="true">MRI</span>
+          <input type="range" min="0" max="100" value="50" aria-label="Reveal the heat map" data-x />
+        </div>
+        <p class="cap mono" data-cap aria-live="polite">
+          {first.hospital} · reference {first.reference} · {verdict(first)}
+        </p>
+      </div>
+
+      <div class="side-col">
+        <ul class="cases" role="list">
+          {cases.map((c, i) => (
+            <li>
+              <button
+                type="button"
+                class={`case ${c.correct ? "" : "miss"}`}
+                aria-pressed={i === 0 ? "true" : "false"}
+                data-case={JSON.stringify({ mri: c.mri, cam: c.cam, cap: `${c.hospital} · reference ${c.reference} · ${verdict(c)}` })}
+              >
+                <img src={c.thumb} width="72" height="72" alt="" loading="lazy" decoding="async" />
+                <span>
+                  <b>{c.hospital}</b>
+                  <small class="mono">{c.reference.replace("IDH-", "")}{c.correct ? "" : " · missed"}</small>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div class="checks">
+          <div>
+            <span class="num">{(h.pointing * 100).toFixed(1)}%</span>
+            <p>of maps peak inside the tumour, across 177 patients of the held-out hospitals.</p>
+          </div>
+          <div>
+            <span class="num">ρ = {h.rand_rho.toFixed(2)}</span>
+            <p>
+              between maps of the trained network and of a randomised one: the maps depend on what the network learned
+              — they pass the sanity check.
+            </p>
+          </div>
+        </div>
+        <p class="fine">
+          Probabilities here are from the image network alone; GlioTRUST fuses them with the radiomics branch. Scans:
+          TCGA, UCSF-PDGM, UPENN-GBM and UTSW-Glioma via TCIA.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .xai {
+    display: grid;
+    gap: clamp(24px, 4vw, 56px);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 1000px) {
+    .xai {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      align-items: start;
+    }
+  }
+  .cmp {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--ink);
+    box-shadow: 0 50px 90px -50px rgba(40, 30, 10, 0.6);
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .cmp img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.5s var(--ease);
+  }
+  .cmp .top {
+    clip-path: inset(0 calc(100% - var(--x)) 0 0);
+  }
+  .cmp.swap img {
+    opacity: 0;
+  }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--x);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--bone);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
+  .handle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    font-size: 1.1rem;
+    background: radial-gradient(circle at 35% 30%, #fffaf0, #e2d8c6);
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.45),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+  }
+  .tag {
+    position: absolute;
+    top: 16px;
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bone);
+    background: rgba(15, 17, 19, 0.55);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .tag.l {
+    left: 16px;
+  }
+  .tag.r {
+    right: 16px;
+  }
+  .cmp input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    margin: 0;
+  }
+  .cmp:has(input:focus-visible) {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+  }
+  .cap {
+    margin-top: 14px;
+    font-size: 0.72rem;
+    color: var(--muted-l);
+    letter-spacing: 0.03em;
+  }
+  .cases {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .cases {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .case {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid var(--line-l);
+    background: var(--paper);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.3s, box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+  .case:hover {
+    transform: translateY(-2px);
+  }
+  .case[aria-pressed="true"] {
+    border-color: #c98a2a;
+    box-shadow: 0 10px 24px -14px rgba(160, 100, 20, 0.7);
+  }
+  .case img {
+    width: 52px;
+    height: 52px;
+    border-radius: 11px;
+    object-fit: cover;
+    flex: none;
+  }
+  .case span {
+    display: grid;
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .case b {
+    font-size: 0.86rem;
+  }
+  .case small {
+    font-size: 0.64rem;
+    color: var(--muted-l);
+  }
+  .case.miss small {
+    color: #a4402c;
+  }
+  .checks {
+    margin-top: 30px;
+    display: grid;
+    gap: 22px;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 26px;
+    border-top: 1px solid var(--line-l);
+  }
+  .checks .num {
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.8rem);
+    line-height: 1;
+    font-weight: 300;
+    color: #a8661a;
+  }
+  .checks p {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--muted-l);
+  }
+  .fine {
+    margin-top: 24px;
+    font-size: 0.76rem;
+    color: var(--muted-l);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-xai]");
+  if (root) {
+    const cmp = root.querySelector<HTMLElement>("[data-cmp]")!;
+    const range = root.querySelector<HTMLInputElement>("[data-x]")!;
+    const mri = root.querySelector<HTMLImageElement>("[data-mri]")!;
+    const cam = root.querySelector<HTMLImageElement>("[data-cam]")!;
+    const cap = root.querySelector<HTMLElement>("[data-cap]")!;
+    const setX = (v: number) => cmp.style.setProperty("--x", `${Math.min(100, Math.max(0, v))}%`);
+    range.addEventListener("input", () => setX(Number(range.value)));
+    let dragging = false;
+    const fromEvent = (e: PointerEvent) => {
+      const r = cmp.getBoundingClientRect();
+      const v = ((e.clientX - r.left) / r.width) * 100;
+      range.value = String(Math.round(v));
+      setX(v);
+    };
+    cmp.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      fromEvent(e);
+    });
+    window.addEventListener("pointermove", (e) => dragging && fromEvent(e));
+    window.addEventListener("pointerup", () => (dragging = false));
+    // a gentle hint the first time the viewer is seen
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let t0 = 0;
+        const step = (t: number) => {
+          if (!t0) t0 = t;
+          const k = (t - t0) / 1800;
+          if (k >= 1 || dragging) return;
+          setX(50 + Math.sin(k * Math.PI * 2) * 22);
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(cmp);
+    const btns = root.querySelectorAll<HTMLButtonElement>("[data-case]");
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        const d = JSON.parse(b.dataset.case!);
+        btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        cmp.classList.add("swap");
+        const pre = [new Image(), new Image()];
+        pre[0].src = d.mri;
+        pre[1].src = d.cam;
+        Promise.all(pre.map((p) => p.decode().catch(() => {}))).then(() => {
+          mri.src = d.mri;
+          cam.src = d.cam;
+          cap.textContent = d.cap;
+          requestAnimationFrame(() => cmp.classList.remove("swap"));
+        });
+      }),
+    );
+  }
+</script>

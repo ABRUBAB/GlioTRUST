@@ -1,0 +1,393 @@
+---
+import { Picture } from "astro:assets";
+import mri from "../assets/hero/mri.png";
+import site from "../data/site.json";
+
+const { hero, headline, study } = site;
+const tone = (mm: number) => (mm < 0 ? "in" : mm === 0 ? "margin" : "out");
+---
+
+<section class="hero dark" aria-labelledby="hero-title">
+  <div class="rings" aria-hidden="true"></div>
+  <div class="wrap grid">
+    <div class="copy">
+      <p class="kicker" data-reveal>Pre-operative MRI · WHO CNS5 · held-out hospitals</p>
+      <h1 id="hero-title" data-reveal style="--i:1">
+        Reading the <em>molecular type</em> of a glioma from the MRI it already has.
+      </h1>
+      <p class="lead" data-reveal style="--i:2">
+        GlioTRUST joins a 3-D deep network with radiomics of thin shells around the tumour margin. It predicts IDH,
+        1p/19q and the WHO CNS5 type before surgery, and refers the patient to a clinician when it is unsure.
+      </p>
+      <div class="ctas" data-reveal style="--i:3">
+        <button class="btn" type="button" data-open-demo data-magnetic>Run the model <span class="arr">→</span></button>
+        <a class="btn ghost" href="#results">See the evidence</a>
+      </div>
+      <ul class="facts mono" data-reveal style="--i:4">
+        <li><b>{study.patients.toLocaleString("en-US")}</b> patients</li>
+        <li><b>{study.hospitals}</b> hospitals, each held out</li>
+        <li><b>{study.baselines}</b> baselines</li>
+      </ul>
+    </div>
+
+    <figure class="scan" data-reveal style="--i:2">
+      <div class="frame" data-tilt>
+        <Picture
+          src={mri}
+          formats={["avif", "webp"]}
+          widths={[360, 520, 704]}
+          sizes="(min-width: 960px) 42vw, 92vw"
+          alt="Axial contrast-enhanced T1-weighted MRI of a brain with a large glioma; animated outlines mark thin shells inside and outside the tumour margin."
+          loading="eager"
+          fetchpriority="high"
+          quality={82}
+        />
+        {hero.shells.map((s, i) => (
+          <svg class={`shell ${tone(s.mm)}`} viewBox={`0 0 ${hero.size} ${hero.size}`} style={`--k:${i}`} aria-hidden="true">
+            <path d={s.d} />
+          </svg>
+        ))}
+        <span class="sweep" aria-hidden="true"></span>
+      </div>
+      <div class="badge b1 glass">
+        <span class="mono">IDH · held-out hospitals</span>
+        <strong class="num">{headline.idh.toFixed(3)}</strong>
+        <span>AUROC</span>
+      </div>
+      <div class="badge b2 glass">
+        <span class="mono">CNS5 type · 3 classes</span>
+        <strong class="num">{headline.type.toFixed(3)}</strong>
+        <span>AUROC</span>
+      </div>
+      <div class="badge b3 glass">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>Answers the 80% it is surest of with <b>{(headline.acc80 * 100).toFixed(1)}%</b> accuracy</span>
+      </div>
+      <figcaption class="mono">
+        Axial T1c · rims and shells from 6 mm inside to 25 mm outside the tumour margin · TCGA via TCIA
+      </figcaption>
+    </figure>
+  </div>
+  <a class="cue mono" href="#numbers" aria-label="Scroll to the study in numbers"><span></span>Scroll</a>
+</section>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    padding-top: calc(var(--nav-h) + clamp(28px, 6vw, 72px));
+    padding-bottom: clamp(64px, 8vw, 110px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .rings {
+    position: absolute;
+    right: -30vmax;
+    top: 50%;
+    width: 120vmax;
+    height: 120vmax;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(233, 162, 59, 0.13), transparent 38%),
+      repeating-radial-gradient(circle at 50% 50%, transparent 0 46px, rgba(242, 237, 228, 0.035) 46px 47px);
+    mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+    -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+    pointer-events: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(48px, 7vw, 96px);
+    align-items: center;
+    position: relative;
+  }
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    }
+  }
+  h1 {
+    font-size: var(--fs-hero);
+    margin: 22px 0 26px;
+    max-width: 13ch;
+    font-variation-settings: "opsz" 144;
+  }
+  h1 em {
+    color: var(--amber);
+  }
+  .lead {
+    max-width: 50ch;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: 44px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-d);
+  }
+  .facts b {
+    color: var(--text-d);
+    font-weight: 500;
+    margin-right: 4px;
+  }
+  .scan {
+    position: relative;
+    margin: 0;
+    width: min(100%, 620px);
+    justify-self: center;
+    perspective: 1200px;
+  }
+  .frame {
+    position: relative;
+    border-radius: 34px;
+    overflow: hidden;
+    background: #101214;
+    aspect-ratio: 1;
+    box-shadow:
+      0 0 0 1px rgba(242, 237, 228, 0.08),
+      0 50px 120px -40px rgba(0, 0, 0, 0.9),
+      0 0 120px -30px rgba(233, 162, 59, 0.25);
+  }
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* one layer per shell: they ripple out from the margin, then breathe. Only opacity and transform are
+     animated, so the work stays on the compositor. */
+  .shell {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+    transform: scale(0.965);
+    transform-origin: 70% 45%;
+    animation:
+      ripple-in 1.6s var(--ease) forwards,
+      breathe 6s var(--ease-io) infinite;
+    animation-delay: calc(0.35s + var(--k) * 0.13s), calc(2.4s + var(--k) * 0.35s);
+  }
+  .shell path {
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .shell.in path {
+    stroke: var(--coral);
+    stroke-opacity: 0.9;
+  }
+  .shell.margin path {
+    stroke: var(--bone);
+    stroke-width: 2;
+  }
+  .shell.out path {
+    stroke: var(--amber);
+    stroke-opacity: 0.88;
+  }
+  @keyframes ripple-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+  .sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 16%;
+    background: linear-gradient(180deg, transparent 0 55%, rgba(244, 191, 109, 0.06) 85%, rgba(244, 191, 109, 0.3) 99.4%, transparent);
+    opacity: 0.8;
+    transform: translateY(-120%);
+    animation: sweep 7s var(--ease-io) 1.2s infinite;
+    pointer-events: none;
+  }
+  @keyframes sweep {
+    0% {
+      transform: translateY(-120%);
+    }
+    60%,
+    100% {
+      transform: translateY(640%);
+    }
+  }
+  .badge {
+    position: absolute;
+    border-radius: 18px;
+    padding: 14px 18px;
+    display: grid;
+    gap: 2px;
+    color: var(--text-d);
+    font-size: 0.82rem;
+  }
+  @media (min-width: 960px) and (hover: hover) {
+    .badge {
+      animation: float 7s var(--ease-io) infinite;
+    }
+  }
+  .badge .mono {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-d);
+  }
+  .badge strong {
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--amber);
+  }
+  .b1 {
+    left: -6%;
+    top: 9%;
+  }
+  .b2 {
+    right: -5%;
+    top: 40%;
+    animation-delay: -2.4s;
+  }
+  .b3 {
+    left: 4%;
+    bottom: 13%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 270px;
+    line-height: 1.35;
+    animation-delay: -4.2s;
+  }
+  .b3 b {
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .pulse {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--sage);
+    flex: none;
+  }
+  .pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--sage);
+    animation: ping 2.2s var(--ease) infinite;
+  }
+  @keyframes ping {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(3.4);
+      opacity: 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  figcaption {
+    margin-top: 18px;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--faint-d);
+    text-align: center;
+  }
+  .cue {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint-d);
+    text-decoration: none;
+  }
+  .cue span {
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(var(--amber), transparent);
+    animation: cue 2.4s var(--ease-io) infinite;
+    transform-origin: top;
+  }
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+  @media (min-width: 960px) and (min-height: 760px) {
+    .cue {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 560px) {
+    .badge {
+      padding: 10px 13px;
+    }
+    .badge strong {
+      font-size: 1.5rem;
+    }
+    .b1 {
+      left: -2%;
+      top: 5%;
+    }
+    .b2 {
+      right: -2%;
+      top: auto;
+      bottom: 26%;
+    }
+    .b3 {
+      left: 3%;
+      bottom: -6%;
+      max-width: 230px;
+      font-size: 0.76rem;
+    }
+    figcaption {
+      margin-top: 40px;
+    }
+  }
+</style>

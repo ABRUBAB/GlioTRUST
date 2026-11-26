@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gliotrust.vercel.app/sitemap.xml

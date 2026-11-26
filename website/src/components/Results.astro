@@ -1,0 +1,401 @@
+---
+import site from "../data/site.json";
+const { models } = site.results;
+const h = site.headline;
+const MIN = 0.8;
+const pct = (v: number) => (((v - MIN) / (1 - MIN)) * 100).toFixed(2);
+const sorted = [...models].sort((a, b) => b.idh.auc - a.idh.auc);
+const groupLabel: Record<string, string> = {
+  ours: "Ours",
+  radiomics: "Radiomics + ML",
+  deep: "Image-only CNN",
+  clinical: "Clinical",
+};
+const data = models.map((m) => ({ key: m.key, name: m.name, group: m.group, idh: m.idh, type: m.type, hosp: m.hosp }));
+const lockedType = [...models].sort((a, b) => (b.locked_type ?? 0) - (a.locked_type ?? 0));
+---
+
+<section id="results" class="light pad cv" aria-labelledby="res-title">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-reveal>Evidence</p>
+        <h2 id="res-title" data-reveal style="--i:1">Tested where it was <em>never trained.</em></h2>
+      </div>
+      <p class="side" data-reveal style="--i:2">
+        Leave-one-hospital-out: train on three hospitals, test on the fourth, and repeat for each. Eleven baselines
+        used the same patients, folds and seeds. The score is the AUROC within each held-out hospital.
+      </p>
+    </div>
+
+    <div class="board" data-reveal style="--i:2" data-results>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Task">
+          <button type="button" aria-pressed="true" data-task="idh">IDH mutation</button>
+          <button type="button" aria-pressed="false" data-task="type">CNS5 type</button>
+        </div>
+        <div class="seg" role="group" aria-label="Held-out hospital">
+          <button type="button" aria-pressed="true" data-hosp="all">All four</button>
+          <button type="button" aria-pressed="false" data-hosp="ucsf">UCSF</button>
+          <button type="button" aria-pressed="false" data-hosp="upenn">UPENN</button>
+          <button type="button" aria-pressed="false" data-hosp="utsw">UTSW</button>
+          <button type="button" aria-pressed="false" data-hosp="tcga">TCGA</button>
+        </div>
+      </div>
+
+      <div class="chart" role="img" aria-live="polite" data-chart-label aria-label="AUROC of GlioTRUST and eleven baselines">
+        <div class="axis mono" aria-hidden="true">
+          {[0.8, 0.85, 0.9, 0.95, 1].map((t) => <span style={`left:${pct(t)}%`}>{t.toFixed(2)}</span>)}
+        </div>
+        <div class="rows" style={`--n:${models.length}`}>
+          {sorted.map((m, i) => (
+            <div class={`row ${m.group === "ours" ? "ours" : ""}`} data-row={m.key} style={`--y:${i}`}>
+              <div class="name">
+                <span class="nm">{m.name}</span>
+                <span class="grp mono">{groupLabel[m.group]}</span>
+              </div>
+              <div class="track">
+                <div class="fill" style={`--w:${pct(m.idh.auc)}%`}></div>
+                <div class="ci" style={`--l:${pct(m.idh.lo)}%;--r:${pct(m.idh.hi)}%`}></div>
+              </div>
+              <span class="val mono">{m.idh.auc.toFixed(3)}</span>
+            </div>
+          ))}
+        </div>
+        <p class="note mono" data-note>
+          GlioTRUST is higher than every baseline after Holm correction · bars start at 0.80 · lines show 95% CIs
+        </p>
+      </div>
+
+      <aside class="locked" aria-labelledby="locked-title">
+        <p class="kicker">Locked test cohort</p>
+        <h3 id="locked-title">70 new TCGA patients. <em>Scored once.</em></h3>
+        <p class="small">
+          Frozen model, automatic masks, a SHA-256 fingerprint of every prediction before the labels were opened.
+        </p>
+        <div class="kpis">
+          <div>
+            <span class="num">{h.locked_idh.toFixed(3)}</span>
+            <span class="mono">IDH AUROC · tied with CatBoost</span>
+          </div>
+          <div>
+            <span class="num">{h.locked_type.toFixed(3)}</span>
+            <span class="mono">CNS5 type · highest of all models</span>
+          </div>
+        </div>
+        <ol class="mini mono" aria-label="CNS5-type AUROC on the locked cohort, top four">
+          {lockedType.slice(0, 4).map((m) => (
+            <li class={m.group === "ours" ? "me" : ""}><span>{m.name}</span><b>{m.locked_type?.toFixed(3)}</b></li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+  </div>
+  <script type="application/json" id="results-data" set:html={JSON.stringify(data)} />
+</section>
+
+<style>
+  .board {
+    display: grid;
+    gap: 28px;
+    grid-template-columns: 1fr;
+    background: var(--paper);
+    border: 1px solid var(--line-l);
+    border-radius: 30px;
+    padding: clamp(18px, 3vw, 44px);
+    box-shadow: 0 50px 90px -60px rgba(70, 50, 20, 0.45);
+  }
+  @media (min-width: 1100px) {
+    .board {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-areas: "c c" "chart side";
+    }
+    .controls {
+      grid-area: c;
+    }
+    .chart {
+      grid-area: chart;
+    }
+    .locked {
+      grid-area: side;
+    }
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .chart {
+    position: relative;
+    --row: 46px;
+    --label: clamp(130px, 30%, 260px);
+  }
+  .axis {
+    position: relative;
+    margin-left: var(--label);
+    margin-right: 64px;
+    height: 22px;
+    font-size: 0.66rem;
+    color: var(--muted-l);
+    border-bottom: 1px solid var(--line-l);
+  }
+  .axis span {
+    position: absolute;
+    transform: translateX(-50%);
+    bottom: 5px;
+  }
+  .rows {
+    position: relative;
+    height: calc(var(--n) * var(--row));
+  }
+  .rows::before {
+    content: "";
+    position: absolute;
+    inset: 0 64px 0 var(--label);
+    background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--line-l) calc(25% - 1px) 25%);
+    pointer-events: none;
+  }
+  .row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--row);
+    display: grid;
+    grid-template-columns: var(--label) 1fr 64px;
+    align-items: center;
+    transform: translateY(calc(var(--y) * var(--row)));
+    transition: transform 0.9s var(--ease);
+  }
+  .name {
+    display: grid;
+    line-height: 1.15;
+    padding-right: 14px;
+  }
+  .nm {
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .grp {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--muted-l);
+    text-transform: uppercase;
+  }
+  .track {
+    position: relative;
+    height: 100%;
+  }
+  .fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 16px;
+    width: var(--w);
+    transform: translateY(-50%);
+    border-radius: 0 8px 8px 0;
+    background: #2b3035;
+    opacity: 0.86;
+    transition: width 1s var(--ease);
+  }
+  .ci {
+    position: absolute;
+    top: 50%;
+    left: var(--l);
+    width: calc(var(--r) - var(--l));
+    height: 0;
+    border-top: 1.5px solid rgba(21, 24, 27, 0.55);
+    transition: left 1s var(--ease), width 1s var(--ease), opacity 0.4s;
+  }
+  .ci::before,
+  .ci::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    height: 9px;
+    border-left: 1.5px solid rgba(21, 24, 27, 0.55);
+  }
+  .ci::after {
+    right: 0;
+  }
+  .chart.no-ci .ci {
+    opacity: 0;
+  }
+  .val {
+    text-align: right;
+    font-size: 0.84rem;
+    color: var(--muted-l);
+  }
+  .row.ours .fill {
+    background: linear-gradient(90deg, #d68a23, var(--amber));
+    opacity: 1;
+    box-shadow: 0 6px 20px -6px rgba(233, 162, 59, 0.8);
+  }
+  .row.ours .nm,
+  .row.ours .val {
+    color: var(--text-l);
+    font-weight: 700;
+  }
+  .note {
+    margin-top: 18px;
+    font-size: 0.68rem;
+    color: var(--muted-l);
+    line-height: 1.6;
+  }
+  .locked {
+    background: var(--ink);
+    color: var(--text-d);
+    border-radius: 24px;
+    padding: 26px 24px;
+    align-self: start;
+    --muted: var(--muted-d);
+  }
+  .locked h3 {
+    margin: 14px 0 10px;
+    font-size: 1.6rem;
+  }
+  .locked h3 em {
+    color: var(--amber);
+  }
+  .small {
+    font-size: 0.86rem;
+    color: var(--muted-d);
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 22px 0;
+  }
+  .kpis .num {
+    display: block;
+    font-size: 2.3rem;
+    line-height: 1;
+    color: var(--amber);
+    font-weight: 300;
+  }
+  .kpis .mono {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: var(--muted-d);
+    line-height: 1.4;
+  }
+  .mini {
+    list-style: none;
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line-d);
+    font-size: 0.72rem;
+    display: grid;
+    gap: 7px;
+    color: var(--muted-d);
+  }
+  .mini li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mini li.me {
+    color: var(--amber);
+  }
+  .mini b {
+    font-weight: 500;
+  }
+  @media (max-width: 640px) {
+    .chart {
+      --row: 50px;
+      --label: 42%;
+    }
+    .axis,
+    .rows::before {
+      margin-right: 50px;
+    }
+    .rows::before {
+      right: 50px;
+    }
+    .row {
+      grid-template-columns: var(--label) 1fr 50px;
+    }
+    .nm {
+      font-size: 0.8rem;
+      white-space: normal;
+    }
+    .controls .seg {
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+    .controls .seg button {
+      flex: 1;
+      padding: 8px 4px;
+      font-size: 0.76rem;
+    }
+    .axis span:nth-child(even) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type Score = { auc: number; lo: number; hi: number };
+  type M = { key: string; name: string; group: string; idh: Score; type: Score; hosp: Record<string, { idh: number; type: number; n: number }> };
+  const root = document.querySelector<HTMLElement>("[data-results]");
+  const raw = document.getElementById("results-data");
+  if (root && raw) {
+    const models: M[] = JSON.parse(raw.textContent || "[]");
+    const MIN = 0.8;
+    const pct = (v: number) => `${Math.max(0, ((v - MIN) / (1 - MIN)) * 100).toFixed(2)}%`;
+    const chart = root.querySelector<HTMLElement>(".chart")!;
+    const note = root.querySelector<HTMLElement>("[data-note]")!;
+    const names: Record<string, string> = { ucsf: "UCSF", upenn: "UPENN", utsw: "UTSW", tcga: "TCGA" };
+    let task: "idh" | "type" = "idh";
+    let hosp = "all";
+    const render = () => {
+      const vals = models.map((m) => ({
+        m,
+        v: hosp === "all" ? m[task].auc : m.hosp[hosp][task],
+      }));
+      vals.sort((a, b) => b.v - a.v);
+      vals.forEach(({ m, v }, i) => {
+        const row = root.querySelector<HTMLElement>(`[data-row="${CSS.escape(m.key)}"]`);
+        if (!row) return;
+        row.style.setProperty("--y", String(i));
+        row.querySelector<HTMLElement>(".fill")!.style.setProperty("--w", pct(v));
+        const ci = row.querySelector<HTMLElement>(".ci")!;
+        ci.style.setProperty("--l", pct(m[task].lo));
+        ci.style.setProperty("--r", pct(m[task].hi));
+        row.querySelector<HTMLElement>(".val")!.textContent = v.toFixed(3);
+      });
+      chart.classList.toggle("no-ci", hosp !== "all");
+      const rank = vals.findIndex((x) => x.m.group === "ours") + 1;
+      const label = task === "idh" ? "IDH" : "CNS5 type";
+      if (hosp === "all") {
+        note.textContent = `${label} at all four held-out hospitals · GlioTRUST is higher than every baseline after Holm correction · bars start at 0.80 · lines show 95% CIs`;
+      } else {
+        const top = vals[0];
+        const n = models[0].hosp[hosp].n;
+        note.textContent =
+          rank === 1
+            ? `${label} at ${names[hosp]} (n = ${n}) · GlioTRUST ranks first of ${vals.length}`
+            : `${label} at ${names[hosp]} (n = ${n}) · GlioTRUST ranks ${rank} of ${vals.length}; ${top.m.name} is higher here (${top.v.toFixed(3)})`;
+      }
+      chart.setAttribute("aria-label", `${label} AUROC: ` + vals.map(({ m, v }) => `${m.name} ${v.toFixed(3)}`).join(", "));
+    };
+    const bind = (attr: string, set: (v: string) => void) => {
+      const btns = root.querySelectorAll<HTMLButtonElement>(`[${attr}]`);
+      btns.forEach((b) =>
+        b.addEventListener("click", () => {
+          btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          set(b.getAttribute(attr)!);
+          render();
+        }),
+      );
+    };
+    bind("data-task", (v) => (task = v as "idh" | "type"));
+    bind("data-hosp", (v) => (hosp = v));
+  }
+</script>

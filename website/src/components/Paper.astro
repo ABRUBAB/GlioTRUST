@@ -1,0 +1,189 @@
+---
+import site from "../data/site.json";
+const bib = `@article{rubab2026gliotrust,
+  title   = {${site.paper.title}},
+  author  = {Rubab, Abdullah and others},
+  year    = {2026},
+  note    = {Manuscript under review}
+}`;
+const links = [
+  {
+    k: "Code",
+    t: "GitHub repository",
+    d: "Model, training, radiomics branch, fusion, answer-or-refer and explanations.",
+    href: "https://github.com/ABRUBAB/GlioTRUST",
+  },
+  {
+    k: "Model",
+    t: "Hugging Face model",
+    d: "Frozen weights of the demo pipeline, with a model card. Research use only.",
+    href: "https://huggingface.co/ABRUBAB/GlioTRUST",
+  },
+  {
+    k: "Demo",
+    t: "Hugging Face Space",
+    d: "The same demo as on this page, with its own interface and API.",
+    href: "https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo",
+  },
+];
+---
+
+<section id="paper" class="light pad cv" aria-labelledby="paper-title">
+  <div class="wrap grid">
+    <div>
+      <p class="kicker" data-reveal>Paper & code</p>
+      <h2 id="paper-title" data-reveal style="--i:1">Open, from the weights <em>to the last table.</em></h2>
+      <p class="title" data-reveal style="--i:2">“{site.paper.title}”</p>
+      <p class="mono status" data-reveal style="--i:3"><span class="dot"></span>{site.paper.status}</p>
+      <div class="bib" data-reveal style="--i:3">
+        <pre><code data-bib>{bib}</code></pre>
+        <button class="copy btn ghost small" type="button" data-copy>Copy BibTeX</button>
+      </div>
+    </div>
+    <ul class="cards" role="list">
+      {links.map((l, i) => (
+        <li data-reveal style={`--i:${i + 1}`}>
+          <a href={l.href} target="_blank" rel="noopener" class="card" data-tilt>
+            <span class="mono k">{l.k}</span>
+            <span class="t">{l.t}</span>
+            <span class="d">{l.d}</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: clamp(40px, 6vw, 90px);
+    grid-template-columns: 1fr;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: start;
+    }
+  }
+  h2 em {
+    color: #9c3d2a;
+  }
+  .title {
+    margin-top: 30px;
+    font-family: var(--display);
+    font-style: italic;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    line-height: 1.45;
+    color: var(--muted-l);
+    max-width: 52ch;
+  }
+  .status {
+    margin-top: 16px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted-l);
+  }
+  .status .dot {
+    background: var(--amber);
+  }
+  .bib {
+    position: relative;
+    margin-top: 28px;
+    border-radius: 20px;
+    background: var(--ink);
+    color: #d9d2c5;
+    border: 1px solid var(--line-l);
+  }
+  pre {
+    margin: 0;
+    padding: 22px 22px 64px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    line-height: 1.7;
+  }
+  .copy {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    color: var(--text-d);
+  }
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .card {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 26px 64px 26px 26px;
+    border-radius: 22px;
+    background: var(--paper);
+    border: 1px solid var(--line-l);
+    text-decoration: none;
+    box-shadow: 0 24px 50px -40px rgba(60, 40, 10, 0.5);
+    transition: border-color 0.4s var(--ease);
+  }
+  .card:hover {
+    border-color: rgba(21, 24, 27, 0.35);
+  }
+  .k {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a8661a;
+  }
+  .t {
+    font-family: var(--display);
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+  .d {
+    color: var(--muted-l);
+    font-size: 0.9rem;
+  }
+  .go {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-l);
+    transition: transform 0.5s var(--ease), background 0.4s, color 0.4s;
+  }
+  .card:hover .go {
+    transform: rotate(45deg);
+    background: var(--ink);
+    color: var(--bone);
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-copy]");
+  const code = document.querySelector<HTMLElement>("[data-bib]");
+  btn?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code?.textContent || "");
+      btn.textContent = "Copied ✓";
+    } catch {
+      btn.textContent = "Select and copy";
+    }
+    setTimeout(() => (btn.textContent = "Copy BibTeX"), 2000);
+  });
+</script>

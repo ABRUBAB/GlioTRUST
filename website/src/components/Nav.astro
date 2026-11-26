@@ -1,0 +1,202 @@
+---
+const links = [
+  ["Model", "/#how"],
+  ["Results", "/#results"],
+  ["Answer or refer", "/#refer"],
+  ["Explanations", "/#explain"],
+  ["Demo", "/#demo"],
+  ["About", "/#about"],
+];
+---
+
+<header class="nav" data-nav>
+  <div class="bar wrap">
+    <a class="brand" href="/" aria-label="GlioTRUST home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-opacity=".28"></circle>
+        <circle cx="16" cy="16" r="10.5" fill="none" stroke="#e9a23b" stroke-opacity=".75"></circle>
+        <circle cx="16" cy="16" r="6.2" fill="#e9a23b"></circle>
+      </svg>
+      <span>Glio<b>TRUST</b></span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="links">
+        {links.map(([t, h]) => <li><a href={h} data-link>{t}</a></li>)}
+      </ul>
+    </nav>
+    <div class="right">
+      <a class="gh" href="https://github.com/ABRUBAB/GlioTRUST" target="_blank" rel="noopener" aria-label="Code on GitHub">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"></path></svg>
+      </a>
+      <button class="btn small" type="button" data-open-demo data-magnetic>Try the model</button>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="sheet" data-menu>
+        <span class="sr-only">Menu</span><i></i><i></i>
+      </button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet" data-sheet hidden>
+    <ul>
+      {links.map(([t, h], i) => <li style={`--i:${i}`}><a href={h} data-sheet-link>{t}</a></li>)}
+    </ul>
+    <button class="btn" type="button" data-open-demo>Try the model <span class="arr">→</span></button>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 80;
+    transition: transform 0.6s var(--ease), background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    padding-top: env(safe-area-inset-top);
+  }
+  .nav.scrolled {
+    background: rgba(15, 17, 19, 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 1px 0 rgba(242, 237, 228, 0.08);
+  }
+  .nav.hide {
+    transform: translateY(-100%);
+  }
+  .bar {
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-family: var(--display);
+    font-size: 1.32rem;
+    letter-spacing: -0.02em;
+    color: var(--text-d);
+  }
+  .brand b {
+    font-weight: 600;
+  }
+  .links {
+    list-style: none;
+    display: none;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+  }
+  .links a {
+    display: block;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    color: var(--muted-d);
+    text-decoration: none;
+    transition: color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  .links a:hover,
+  .links a.on {
+    color: var(--text-d);
+    background: rgba(242, 237, 228, 0.07);
+  }
+  .right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gh {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: var(--muted-d);
+    transition: color 0.3s, background 0.3s;
+  }
+  .gh:hover {
+    color: var(--text-d);
+    background: rgba(242, 237, 228, 0.07);
+  }
+  .menu {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line-d2);
+    background: transparent;
+    display: grid;
+    place-content: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .menu i {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: var(--text-d);
+    transition: transform 0.5s var(--ease);
+  }
+  .menu[aria-expanded="true"] i:first-of-type {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  .menu[aria-expanded="true"] i:last-of-type {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+  .sheet {
+    position: fixed;
+    inset: calc(var(--nav-h) + env(safe-area-inset-top)) 0 0 0;
+    height: calc(100dvh - var(--nav-h) - env(safe-area-inset-top));
+    background: var(--ink);
+    padding: 24px var(--gutter) calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    transform: translateY(-12px);
+    transition: opacity 0.5s var(--ease), transform 0.6s var(--ease);
+  }
+  .sheet.open {
+    opacity: 1;
+    transform: none;
+  }
+  .sheet ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sheet li {
+    border-bottom: 1px solid var(--line-d);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s var(--ease), transform 0.7s var(--ease);
+    transition-delay: calc(var(--i) * 50ms + 80ms);
+  }
+  .sheet.open li {
+    opacity: 1;
+    transform: none;
+  }
+  .sheet a {
+    display: block;
+    padding: 16px 0;
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 7vw, 2.4rem);
+    text-decoration: none;
+  }
+  .sheet .btn {
+    justify-content: center;
+  }
+  @media (max-width: 1099px) {
+    .right .btn {
+      display: none;
+    }
+  }
+  @media (min-width: 1100px) {
+    .links {
+      display: flex;
+    }
+    .menu,
+    .sheet {
+      display: none !important;
+    }
+  }
+</style>

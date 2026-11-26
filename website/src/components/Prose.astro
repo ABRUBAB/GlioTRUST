@@ -1,0 +1,21 @@
+---
+interface Props { kicker: string; title: string; updated: string }
+const { kicker, title, updated } = Astro.props;
+---
+<section class="prose-page light">
+  <div class="wrap">
+    <p class="kicker">{kicker}</p>
+    <h1>{title}</h1>
+    <p class="mono upd">Last updated {updated}</p>
+    <div class="prose"><slot /></div>
+  </div>
+</section>
+<style>
+  .prose-page { padding: calc(var(--nav-h) + 80px) 0 120px; min-height: 80vh; }
+  h1 { font-size: var(--fs-h2); margin: 18px 0 14px; }
+  .upd { font-size: .72rem; color: var(--muted-l); }
+  .prose { margin-top: 48px; max-width: 70ch; display: grid; gap: 18px; color: #2c2f33; }
+  .prose :global(h2) { font-size: 1.6rem; margin-top: 26px; }
+  .prose :global(ul) { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  .prose :global(a) { color: #8a4f10; }
+</style>
