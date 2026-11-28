@@ -4,7 +4,7 @@
 
 **Uncertainty-aware deep learning and peritumoral radiomics for molecular classification of glioma on pre-operative MRI, with leave-one-hospital-out evaluation**
 
-[Website and demo](https://gliotrust.vercel.app) · [Model on Hugging Face](https://huggingface.co/ABRUBAB/GlioTRUST) · Paper: under review
+[Website and demo](https://gliotrust.vercel.app) · [Live app](https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo) · [Model on Hugging Face](https://huggingface.co/ABRUBAB/GlioTRUST) · Paper: under review
 
 </div>
 
@@ -68,7 +68,8 @@ that was scored once.
 
 ## Quick start
 
-See three example patients without installing anything: [website demo](https://gliotrust.vercel.app/#demo).
+See three example patients, or run your own de-identified scans on a free GPU, without installing anything:
+[website demo](https://gliotrust.vercel.app/#demo) or the [live app](https://huggingface.co/spaces/ABRUBAB/GlioTRUST-demo).
 
 Run the demo app on your own scans (Python 3.11 and a C compiler, because PyRadiomics is built from source; CPU is
 enough, about a minute per scan with the automatic mask). The weights download from Hugging Face on the first start;

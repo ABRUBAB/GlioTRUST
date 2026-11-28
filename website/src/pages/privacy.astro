@@ -13,9 +13,10 @@ import Prose from "../components/Prose.astro";
     </ul>
     <h2>The demo</h2>
     <ul>
-      <li>The demo on this site shows stored results for public example patients. When you open it, your browser loads them from Hugging Face (huggingface.co), which handles the request under its own privacy policy.</li>
-      <li>No scan is uploaded through this website. To analyse your own scans, you run the demo app on your own computer, where the scans stay.</li>
-      <li>Use only de-identified scans. Never process names, dates of birth, hospital numbers or images with burned-in identifiers.</li>
+      <li>The demo on this site first shows stored results for public example patients. When you open it, your browser loads them from Hugging Face (huggingface.co), which handles the request under its own privacy policy.</li>
+      <li>A live run is computed by the GlioTRUST app on Hugging Face Spaces. An example patient sends no file. Your own scans, the age and the sex reach Hugging Face only when you press Run. They are processed in memory to compute the prediction, the uploaded files are deleted right after it, and GlioTRUST keeps none of them. Hugging Face handles the request under its own privacy policy.</li>
+      <li>To keep scans on your own machine, run the same app on your own computer.</li>
+      <li>Upload only de-identified scans. Never upload names, dates of birth, hospital numbers or images with burned-in identifiers.</li>
     </ul>
     <h2>Contact form</h2>
     <p>The contact form opens your own e-mail app; nothing is sent through this website. If you write to us, we use your e-mail only to reply.</p>
