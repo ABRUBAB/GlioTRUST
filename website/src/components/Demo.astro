@@ -1,6 +1,9 @@
 ---
 const MODEL = "https://huggingface.co/ABRUBAB/GlioTRUST";
 const EXAMPLES = `${MODEL}/resolve/main/examples/`;
+const SPACE = "ABRUBAB/GlioTRUST-demo";
+const SPACE_URL = `https://huggingface.co/spaces/${SPACE}`;
+const SPACE_HOST = "https://abrubab-gliotrust-demo.hf.space";
 const cmd = `git clone https://github.com/ABRUBAB/GlioTRUST
 cd GlioTRUST/demo
 pip install -r requirements.txt gradio==5.50.0
@@ -10,15 +13,15 @@ python app.py`;
 <section id="demo" class="dark pad cv demo" aria-labelledby="demo-title">
   <div class="wrap grid">
     <div>
-      <p class="kicker" data-reveal>Demo</p>
+      <p class="kicker" data-reveal>Live demo</p>
       <h2 id="demo-title" data-reveal style="--i:1">Try it on a <em>real scan.</em></h2>
       <p class="lead" data-reveal style="--i:2">
-        Open three public patients, one of each type, with the frozen model&rsquo;s exact answer and heat map. For your
-        own scans, the same app runs on your computer, so the scans never leave it.
+        Open three public patients, one of each type, with the frozen model&rsquo;s exact answer and heat map. Then run
+        one live, or upload your own four sequences: the deployed model answers in about 40 seconds on a free GPU.
       </p>
       <div class="ctas" data-reveal style="--i:3">
         <button class="btn" type="button" data-open-demo data-magnetic>Open the demo <span class="arr">→</span></button>
-        <a class="btn ghost" href={MODEL} target="_blank" rel="noopener">Model on Hugging Face</a>
+        <a class="btn ghost" href={SPACE_URL} target="_blank" rel="noopener">Live app on Hugging Face</a>
       </div>
     </div>
     <div class="spec" data-reveal style="--i:2" data-tilt>
@@ -27,17 +30,26 @@ python app.py`;
         <li><b>Four NIfTI files</b><span>T1, T1c, T2 and FLAIR, skull-stripped and co-registered at 1 mm, as in BraTS.</span></li>
         <li><b>A tumour mask <em class="opt mono">optional</em></b><span>BraTS labels 1, 2 and 4. Without one, the automatic segmenter draws it.</span></li>
         <li><b>Age and sex</b><span>The image network uses both.</span></li>
-        <li><b>A computer with Python 3.11</b><span>No GPU needed: about a minute per scan on a CPU.</span></li>
+        <li><b>About 40 seconds</b><span>On the free GPU of the live app. The same app also runs on your own computer, without a GPU.</span></li>
       </ol>
       <p class="warn">
-        <span class="dot"></span> Research software, not a medical device. The app runs on your own computer: scans are
-        never uploaded.
+        <span class="dot"></span> Research software, not a medical device. Upload only de-identified scans: they are
+        processed in memory and not kept. For hospital scans, run the app on your own computer.
       </p>
     </div>
   </div>
 </section>
 
-<dialog class="drawer" id="demo-drawer" aria-labelledby="dr-title" data-drawer data-examples={EXAMPLES}>
+<dialog
+  class="drawer"
+  id="demo-drawer"
+  aria-labelledby="dr-title"
+  data-drawer
+  data-examples={EXAMPLES}
+  data-space={SPACE}
+  data-space-url={SPACE_URL}
+  data-space-host={SPACE_HOST}
+>
   <div class="dr">
     <header class="dr-head">
       <div>
@@ -58,16 +70,59 @@ python app.py`;
       <div class="pane" data-pane="1">
         <div class="seg" role="group" aria-label="Source">
           <button type="button" aria-pressed="true" data-src="ex">Example patients</button>
-          <button type="button" aria-pressed="false" data-src="own">Your own scans</button>
+          <button type="button" aria-pressed="false" data-src="up">Upload scans</button>
+          <button type="button" aria-pressed="false" data-src="own">On your computer</button>
         </div>
         <div data-srcpane="ex">
           <p class="hint">
-            Public TCGA patients from a hospital the model never trained on, one of each type. Their results were computed
-            once with the exact model and appear at once.
+            Public TCGA patients from a hospital the model never trained on, one of each type. The stored result of the
+            exact model appears at once, and you can then run the same patient live.
           </p>
           <ul class="examples" data-examples role="list">
             {[0, 1, 2].map(() => <li><div class="skel ex-skel"></div></li>)}
           </ul>
+        </div>
+        <div data-srcpane="up" hidden>
+          <p class="hint">
+            Runs on the free GPU of the live app, in about 40 seconds. NIfTI files (.nii or .nii.gz), skull-stripped,
+            co-registered, 1 mm: the BraTS format.
+          </p>
+          <div class="files">
+            {[
+              ["t1", "T1"],
+              ["t1c", "T1c (contrast)"],
+              ["t2", "T2"],
+              ["flair", "FLAIR"],
+              ["mask", "Tumour mask · optional"],
+            ].map(([k, l]) => (
+              <label class="drop" data-drop={k}>
+                <input type="file" accept=".nii,.nii.gz,.gz" data-file={k} />
+                <span class="mono k">{l}</span>
+                <span class="fn" data-fn>Choose or drop a file</span>
+              </label>
+            ))}
+          </div>
+          <div class="fields">
+            <label class="field">
+              <span class="mono lab">Age (years)</span>
+              <input type="number" min="18" max="100" step="1" value="55" inputmode="numeric" data-age />
+            </label>
+            <div class="field">
+              <span class="mono lab">Sex</span>
+              <div class="seg" role="group" aria-label="Sex">
+                <button type="button" aria-pressed="true" data-sex="F">Female</button>
+                <button type="button" aria-pressed="false" data-sex="M">Male</button>
+              </div>
+            </div>
+          </div>
+          <label class="consent">
+            <input type="checkbox" data-consent />
+            <span>
+              The files contain no names or other identifiers. I understand that they are sent to the live app on Hugging
+              Face, and that this is research software that must not be used for diagnosis or treatment.
+            </span>
+          </label>
+          <button class="btn next" type="button" data-run disabled>Run GlioTRUST <span class="arr">→</span></button>
         </div>
         <div data-srcpane="own" hidden>
           <p class="hint">
@@ -90,17 +145,25 @@ python app.py`;
 
       <!-- step 2 -->
       <div class="pane" data-pane="2" hidden>
-        <div class="busy" data-busy hidden aria-label="Loading">
+        <div class="busy" data-busy hidden>
+          <div class="wait" data-wait hidden>
+            <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="busy-t" data-busy-t aria-live="polite"></p>
+            <p class="mono busy-s" data-busy-s>0 s</p>
+          </div>
           <div class="skel sk0"></div><div class="skel sk1"></div><div class="skel sk2"></div><div class="skel sk3"></div>
         </div>
         <div class="err" data-err hidden>
           <p data-err-t>Something went wrong.</p>
-          <button class="btn small" type="button" data-retry>Try again</button>
+          <div class="err-acts">
+            <button class="btn small" type="button" data-retry>Try again</button>
+            <a class="btn ghost small" href={SPACE_URL} target="_blank" rel="noopener">Open the app on Hugging Face ↗</a>
+          </div>
         </div>
         <article class="result" data-result hidden aria-live="polite"></article>
       </div>
     </div>
-    <footer class="dr-foot mono">Research use only · not for diagnosis · no scan is uploaded</footer>
+    <footer class="dr-foot mono">Research use only · not for diagnosis · uploads are not stored</footer>
   </div>
 </dialog>
 
@@ -438,6 +501,155 @@ python app.py`;
     gap: 14px;
     justify-items: start;
   }
+  .err-acts {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  /* upload */
+  .files {
+    display: grid;
+    gap: 10px;
+  }
+  .drop {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1px dashed var(--line-d2);
+    background: var(--ink-3);
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .drop:hover,
+  .drop.over {
+    border-color: var(--amber);
+  }
+  .drop.has {
+    border-style: solid;
+    border-color: rgba(134, 168, 147, 0.6);
+    background: rgba(134, 168, 147, 0.07);
+  }
+  .drop input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .drop:has(input:focus-visible) {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .drop .k {
+    font-size: 0.74rem;
+    color: var(--text-d);
+  }
+  .drop .fn {
+    font-size: 0.8rem;
+    color: var(--muted-d);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 55%;
+  }
+  .fields {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 20px;
+  }
+  .field {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .field input {
+    height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--line-d2);
+    background: var(--ink-3);
+    padding: 0 14px;
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.45);
+  }
+  .consent {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 0;
+    font-size: 0.84rem;
+    color: var(--muted-d);
+    align-items: flex-start;
+  }
+  .consent input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--amber);
+    flex: none;
+    margin-top: 2px;
+  }
+  .next {
+    margin-top: 18px;
+    width: 100%;
+    justify-content: center;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: saturate(0.4);
+  }
+  /* waiting for a live run */
+  .wait {
+    text-align: center;
+    padding: 8px 0 6px;
+  }
+  .orb {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 6px auto 18px;
+  }
+  .orb i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--amber);
+    animation: orb 2.4s var(--ease) infinite;
+    opacity: 0;
+  }
+  .orb i:nth-child(2) {
+    animation-delay: 0.8s;
+    border-color: var(--coral);
+  }
+  .orb i:nth-child(3) {
+    animation-delay: 1.6s;
+  }
+  @keyframes orb {
+    0% {
+      transform: scale(0.2);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb i {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+  .busy-t {
+    font-family: var(--display);
+    font-size: 1.3rem;
+  }
+  .busy-s {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: var(--muted-d);
+  }
   .dr-foot {
     padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line-d);
@@ -680,6 +892,28 @@ python app.py`;
     gap: 10px;
     flex-wrap: wrap;
     margin-top: 20px;
+  }
+  .result .livebox {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(233, 162, 59, 0.45);
+    background: rgba(233, 162, 59, 0.07);
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    font-size: 0.84rem;
+  }
+  .result .livebox.done {
+    border-color: rgba(134, 168, 147, 0.6);
+    background: rgba(134, 168, 147, 0.08);
+  }
+  .result .live-note {
+    font-size: 0.8rem;
+    color: var(--muted-d);
+  }
+  .result .live-note a {
+    color: var(--amber);
   }
 </style>
 

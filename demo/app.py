@@ -1,4 +1,4 @@
-"""GlioTRUST demo (Hugging Face Space, Gradio 5, free CPU).
+"""GlioTRUST demo (Gradio 5): runs on a local CPU and on a Hugging Face ZeroGPU Space (free shared GPU).
 
 API (gradio_client / @gradio/client):
   /examples      ()                                                  -> list of example cases
@@ -16,6 +16,11 @@ import threading
 import time
 from pathlib import Path
 
+try:                                   # Hugging Face ZeroGPU; has to be imported before torch
+    import spaces
+except ImportError:                    # local run, or a Space on plain CPU hardware
+    spaces = None
+
 import gradio as gr
 from PIL import Image
 
@@ -29,6 +34,10 @@ ATTRIBUTION = ("Built with PriorLabs-TabPFN. GlioTRUST weights: CC BY-NC 4.0. Ex
                "(The Cancer Imaging Archive) as pre-processed and segmented by Bakas et al. 2017 and BraTS 2021.")
 
 set_threads(int(os.environ.get("GLIOTRUST_THREADS", "0")) or None)
+# On ZeroGPU a GPU is attached only while a function decorated with `gpu` runs; elsewhere everything stays on the CPU.
+ZERO = spaces is not None and (os.environ.get("SPACES_ZERO_GPU", "").lower() in ("1", "true") or os.environ.get("ACCELERATOR") == "zero")
+DEVICE = "cuda" if ZERO else "cpu"
+gpu = spaces.GPU(duration=int(os.environ.get("GLIOTRUST_GPU_SECONDS", "60"))) if ZERO else (lambda f: f)
 _root = None
 _model = None
 _lock = threading.Lock()
@@ -48,7 +57,7 @@ def model() -> GlioTRUST:
     global _model
     with _lock:
         if _model is None:
-            _model = GlioTRUST(root(), device="cpu", engine="distilled")
+            _model = GlioTRUST(root(), device=DEVICE, engine="distilled")
     return _model
 
 
@@ -87,6 +96,7 @@ def _forget(paths) -> None:
             pass
 
 
+@gpu
 def predict(t1, t1c, t2, flair, mask=None, age: float | None = None, sex: str | None = None, progress=gr.Progress()) -> dict:
     """Full pipeline on an uploaded study (BraTS-format NIfTI: skull-stripped, co-registered, 1 mm). Without a mask
     the automatic segmenter is used."""
@@ -112,6 +122,7 @@ def predict(t1, t1c, t2, flair, mask=None, age: float | None = None, sex: str | 
         _forget(list(paths.values()) + [mpath])
 
 
+@gpu
 def _run_example_live(example_id: str, progress=gr.Progress()) -> dict:
     """Run an example through the CPU pipeline of this Space (distilled TabPFN), for comparison with the precomputed result."""
     ex = {e["id"]: e for e in example_index()}.get(example_id)
@@ -176,14 +187,14 @@ with gr.Blocks(title="GlioTRUST demo", delete_cache=(600, 900), theme=gr.themes.
         ex_pick = gr.Radio(ex_choices, value=ex_choices[0][1] if ex_choices else None, label="Example case (TCGA, development set; never seen by these models)")
         with gr.Row():
             ex_show = gr.Button("Show result (exact model, precomputed)", variant="primary")
-            ex_live = gr.Button("Run live on this CPU (about 3 minutes)")
+            ex_live = gr.Button("Run live on the shared GPU (about 1 minute)" if ZERO else "Run live on this CPU (about 3 minutes)")
         ex_json = gr.JSON(visible=False)
         with gr.Row():
             ex_mri = gr.Image(label="T1c, largest tumour slice (green: tumour outline)", type="pil")
             ex_cam = gr.Image(label="HiResCAM of the image network", type="pil")
         ex_md = gr.Markdown()
         ex_show.click(run_example, ex_pick, ex_json, api_name="run_example").then(view, ex_json, [ex_mri, ex_cam, ex_md], api_name=False)
-        ex_live.click(_run_example_live, ex_pick, ex_json, api_name=False, concurrency_id="heavy", concurrency_limit=1).then(
+        ex_live.click(_run_example_live, ex_pick, ex_json, api_name="run_example_live", concurrency_id="heavy", concurrency_limit=1).then(
             view, ex_json, [ex_mri, ex_cam, ex_md], api_name=False)
     with gr.Tab("Upload your own"):
         gr.Markdown("BraTS-format NIfTI (.nii or .nii.gz): skull-stripped, co-registered to one 1 mm grid (e.g. SRI24). "

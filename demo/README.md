@@ -4,7 +4,7 @@ colorFrom: indigo
 colorTo: red
 sdk: gradio
 sdk_version: 5.50.0
-python_version: "3.11"
+python_version: "3.10"
 app_file: app.py
 pinned: false
 license: cc-by-nc-4.0
