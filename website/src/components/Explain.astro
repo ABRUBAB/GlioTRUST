@@ -74,13 +74,13 @@ const verdict = (c: (typeof cases)[number]) =>
           <div>
             <span class="num">ρ = {h.rand_rho.toFixed(2)}</span>
             <p>
-              between maps of the trained network and of a randomised one: the maps depend on what the network learned
-              — they pass the sanity check.
+              between maps of the trained network and of a randomised one. The maps depend on what the network learned,
+              so they pass the sanity check.
             </p>
           </div>
         </div>
         <p class="fine">
-          Probabilities here are from the image network alone; GlioTRUST fuses them with the radiomics branch. Scans:
+          Probabilities here are from the image network alone. GlioTRUST fuses them with the radiomics branch. Scans:
           TCGA, UCSF-PDGM, UPENN-GBM and UTSW-Glioma via TCIA.
         </p>
       </div>

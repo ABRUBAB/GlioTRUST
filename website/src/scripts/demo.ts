@@ -69,7 +69,7 @@ if (dlg) {
   let connecting: Promise<any> | null = null;
   let tell: Say = () => {};
   let woke = false;
-  const WAKING = "Waking the free server (1–2 minutes)";
+  const WAKING = "Waking the free server (1 to 2 minutes)";
 
   // A visit wakes a sleeping Space, so it is already starting when a live run is asked for.
   const wake = () => {
@@ -258,7 +258,7 @@ if (dlg) {
   };
 
   // ---------- result card ----------
-  const pct = (v?: number | null) => (typeof v === "number" ? `${(v * 100).toFixed(1)}%` : "—");
+  const pct = (v?: number | null) => (typeof v === "number" ? `${(v * 100).toFixed(1)}%` : "n/a");
   const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   // `stored` is undefined for a stored result, the stored result for a live run of an example, null for an upload.
   const show = (r: Result, ex: Example | null, stored?: Result | null) => {
@@ -298,7 +298,7 @@ if (dlg) {
     box.innerHTML = `
       <div class="verdict ${typeClass(r.cns5?.pred)}">
         <p class="mono lab">Predicted CNS5 type${isLive ? " · live run" : ""}</p>
-        <h3>${esc(pred || "—")}</h3>
+        <h3>${esc(pred || "n/a")}</h3>
         <span class="chip ${refer ? "refer" : "answer"}">${refer ? "Refer to a clinician" : "Answer"}</span>
         <p class="why">${esc(r.decision?.reason || (refer ? "No type is certain enough at the chosen error rate." : "Only one type stays possible at the chosen error rate."))}</p>
       </div>
@@ -309,7 +309,7 @@ if (dlg) {
         <div><dt>IDH-mutant</dt><dd>${pct(r.idh?.p_mutant)}<small>image ${pct(r.idh?.image)} · radiomics ${pct(r.idh?.radiomics)}</small></dd></div>
         <div><dt>1p/19q codeleted</dt><dd>${pct(r.codel?.p_codeleted ?? null)}<small>if the tumour is IDH-mutant</small></dd></div>
         <div><dt>Grade 4</dt><dd>${pct(r.grade4?.p)}<small>descriptive only</small></dd></div>
-        <div><dt>Tumour volume</dt><dd>${typeof r.tumour?.wt_ml === "number" ? r.tumour.wt_ml.toFixed(0) + " ml" : "—"}<small>${esc(r.tumour?.mask === "automatic" ? "automatic mask" : ex ? "expert mask" : "your mask")}</small></dd></div>
+        <div><dt>Tumour volume</dt><dd>${typeof r.tumour?.wt_ml === "number" ? r.tumour.wt_ml.toFixed(0) + " ml" : "n/a"}<small>${esc(r.tumour?.mask === "automatic" ? "automatic mask" : ex ? "expert mask" : "your mask")}</small></dd></div>
       </dl>
       ${
         r.images?.mri && r.images?.cam
@@ -318,7 +318,7 @@ if (dlg) {
       }
       ${
         ref?.cns5
-          ? `<p class="ref">Reference (from the public data): <b>${esc(typeName(ref.cns5))}</b>${match === null ? "" : match ? " — the model agrees." : " — the model disagrees."}</p>`
+          ? `<p class="ref">Reference (from the public data): <b>${esc(typeName(ref.cns5))}</b>${match === null ? "" : match ? ". The model agrees." : ". The model disagrees."}</p>`
           : ""
       }
       ${liveBox}

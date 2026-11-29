@@ -124,7 +124,7 @@ def seg_volumes(seg: np.ndarray) -> dict[str, int]:
 
 
 def et_label_check(seg: np.ndarray, t1c: np.ndarray) -> dict[str, float]:
-    """Mean T1c inside each label — used to verify label mappings (ET must be brightest)."""
+    """Mean T1c inside each label, used to verify label mappings (ET must be brightest)."""
     out = {}
     for lab, name in ((NCR, "ncr"), (ED, "ed"), (ET, "et")):
         m = seg == lab

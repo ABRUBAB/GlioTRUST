@@ -19,7 +19,7 @@ const leaves = [
     name: "Oligo­dendroglioma",
     rule: "IDH-mutant · 1p/19q codeleted",
     n: 89,
-    text: "The rarest and longest-surviving type. Chemotherapy sensitive; the hardest for every model.",
+    text: "The rarest and longest-surviving type. It responds to chemotherapy and is the hardest type for every model.",
   },
 ];
 const total = leaves.reduce((a, l) => a + l.n, 0);
@@ -30,7 +30,7 @@ const total = leaves.reduce((a, l) => a + l.n, 0);
     <div class="text">
       <p class="kicker" data-reveal>The problem</p>
       <h2 id="why-title" data-reveal style="--i:1">
-        Three tumour types. One scan. A decision that today <em>waits for tissue.</em>
+        Three tumour types and one scan, but the decision still <em>waits for tissue.</em>
       </h2>
       <div class="cols" data-reveal style="--i:2">
         <p>
@@ -53,7 +53,7 @@ const total = leaves.reduce((a, l) => a + l.n, 0);
       <div class="split">
         <span class="q mono">IDH-wildtype</span>
         <div class="right">
-          <span class="q mono">IDH-mutant → 1p/19q?</span>
+          <span class="q mono">IDH-mutant, then 1p/19q</span>
           <svg class="links small" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
             <path d="M150 0 V22 H75 V60 M150 22 H225 V60" />
           </svg>

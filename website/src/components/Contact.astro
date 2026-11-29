@@ -274,7 +274,7 @@
       if (!form.reportValidity()) return;
       const d = new FormData(form);
       const to = ["rubab2712", "gmail.com"].join("@");
-      const body = `${d.get("message")}\n\n— ${d.get("name")}`;
+      const body = `${d.get("message")}\n\n${d.get("name")}`;
       location.href = `mailto:${to}?subject=${encodeURIComponent(String(d.get("subject")))}&body=${encodeURIComponent(body)}`;
       form.querySelector<HTMLElement>("[data-form-fields]")!.hidden = true;
       form.querySelector<HTMLElement>("[data-form-acts]")!.hidden = true;

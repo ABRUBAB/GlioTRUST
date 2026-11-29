@@ -2,7 +2,7 @@
 const steps = [
   {
     t: "Four routine sequences and a tumour mask",
-    d: "T1, contrast-enhanced T1, T2 and FLAIR, skull-stripped and aligned as in BraTS. The mask marks the necrotic core, the enhancing rim and the oedema; it can be drawn by a clinician or predicted automatically.",
+    d: "T1, contrast-enhanced T1, T2 and FLAIR, skull-stripped and aligned as in BraTS. The mask marks the necrotic core, the enhancing rim and the oedema. A clinician can draw it, or the automatic segmenter predicts it.",
   },
   {
     t: "A 3-D image network",
@@ -10,19 +10,19 @@ const steps = [
   },
   {
     t: "Shells around the tumour margin",
-    d: "Glioma cells spread beyond the visible edge. GlioTRUST measures two rims inside the tumour and five shells outside it, up to 25 mm from the margin, on every sequence: 155 features of how sharply the abnormal signal fades into normal brain.",
+    d: "Glioma cells spread beyond the visible edge. GlioTRUST measures two rims inside the tumour and five shells outside it, up to 25 mm from the margin, on every sequence. This gives 155 features of how sharply the abnormal signal fades into normal brain.",
   },
   {
     t: "A radiomics branch with a tabular foundation model",
-    d: "3,959 radiomic features of the tumour sub-regions and the shells go to TabPFN, a pretrained model for tables, for IDH and grade; a strongly regularised logistic model handles 1p/19q.",
+    d: "3,959 radiomic features of the tumour sub-regions and the shells go to TabPFN, a pretrained model for tables, for IDH and grade. A strongly regularised logistic model handles 1p/19q.",
   },
   {
     t: "Fusion that respects the WHO rules",
     d: "The two branches are combined on the logit scale with fixed weights. A hierarchical output makes the IDH, 1p/19q and CNS5-type predictions agree with the WHO 2021 classification.",
   },
   {
-    t: "Answer — or refer to a clinician",
-    d: "A conformal rule turns the probabilities into a set of possible answers. If more than one type stays possible, GlioTRUST does not guess: it refers the patient.",
+    t: "Answer, or refer to a clinician",
+    d: "A conformal rule turns the probabilities into a set of possible answers. If more than one type stays possible, GlioTRUST does not guess and refers the patient.",
   },
 ];
 ---
@@ -32,10 +32,10 @@ const steps = [
     <div class="head">
       <div>
         <p class="kicker" data-reveal>How it works</p>
-        <h2 id="how-title" data-reveal style="--i:1">Two ways of looking at a tumour, <em>one honest answer.</em></h2>
+        <h2 id="how-title" data-reveal style="--i:1">Two ways of looking at a tumour, <em>one joint answer.</em></h2>
       </div>
       <p class="side" data-reveal style="--i:2">
-        A deep network sees spatial patterns; radiomics measures texture and the zone around the margin. They make
+        A deep network sees spatial patterns, and radiomics measures texture and the zone around the margin. They make
         different mistakes, so together they make fewer.
       </p>
     </div>
@@ -81,7 +81,7 @@ const steps = [
           <g class="node n3">
             <rect x="300" y="164" width="220" height="90" rx="18" class="box"></rect>
             <text x="320" y="194" class="lbl">PERITUMORAL SHELLS</text>
-            <text x="320" y="222" class="ttl">−6 to +25 mm</text>
+            <text x="320" y="222" class="ttl">-6 to +25 mm</text>
             <text x="320" y="242" class="sub">7 shells · 155 features</text>
             {[22, 17, 12, 8].map((r, i) => <circle cx="482" cy="209" r={r} class={`ring r${i}`} />)}
             <circle cx="482" cy="209" r="5" class="core"></circle>

@@ -17,7 +17,7 @@ python app.py`;
       <h2 id="demo-title" data-reveal style="--i:1">Try it on a <em>real scan.</em></h2>
       <p class="lead" data-reveal style="--i:2">
         Open three public patients, one of each type, with the frozen model&rsquo;s exact answer and heat map. Then run
-        one live, or upload your own four sequences: the deployed model answers in about 40 seconds on a free GPU.
+        one live, or upload your own four sequences. The deployed model answers in about 40 seconds on a free GPU.
       </p>
       <div class="ctas" data-reveal style="--i:3">
         <button class="btn" type="button" data-open-demo data-magnetic>Open the demo <span class="arr">→</span></button>
@@ -33,7 +33,7 @@ python app.py`;
         <li><b>About 40 seconds</b><span>On the free GPU of the live app. The same app also runs on your own computer, without a GPU.</span></li>
       </ol>
       <p class="warn">
-        <span class="dot"></span> Research software, not a medical device. Upload only de-identified scans: they are
+        <span class="dot"></span> Research software, not a medical device. Upload only de-identified scans. They are
         processed in memory and not kept. For hospital scans, run the app on your own computer.
       </p>
     </div>
@@ -85,7 +85,7 @@ python app.py`;
         <div data-srcpane="up" hidden>
           <p class="hint">
             Runs on the free GPU of the live app, in about 40 seconds. NIfTI files (.nii or .nii.gz), skull-stripped,
-            co-registered, 1 mm: the BraTS format.
+            and co-registered at 1 mm, as in BraTS.
           </p>
           <div class="files">
             {[
@@ -136,7 +136,7 @@ python app.py`;
           <ol class="how-run" role="list">
             <li><b>Needs</b><span>Python 3.11 and a C compiler (PyRadiomics is built from source). Use a fresh virtual environment.</span></li>
             <li><b>Open</b><span><span class="mono">http://localhost:7860</span> in your browser, then upload T1, T1c, T2 and FLAIR, an optional mask, age and sex.</span></li>
-            <li><b>Wait</b><span>About a minute per scan with the automatic mask, or 15–25 seconds with your own mask.</span></li>
+            <li><b>Wait</b><span>About a minute per scan with the automatic mask, or 15 to 25 seconds with your own mask.</span></li>
             <li><b>Note</b><span>On a CPU the radiomics branch uses a fast distilled copy of TabPFN. On 12 locked-test patients, its type probabilities stayed within 0.013 of the exact model.</span></li>
           </ol>
           <a class="btn small ghost gh" href="https://github.com/ABRUBAB/GlioTRUST/tree/main/demo" target="_blank" rel="noopener">The app on GitHub ↗</a>
