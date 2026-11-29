@@ -28,7 +28,7 @@ from gliotrust_infer import GlioTRUST, error_result
 from gliotrust_infer.pipeline import set_threads
 
 REPO = os.environ.get("GLIOTRUST_REPO", "ABRUBAB/GlioTRUST")
-NOTICE = ("**Research use only — not for diagnosis.** Do not upload identifiable data (use de-identified, skull-stripped "
+NOTICE = ("**Research use only, not for diagnosis.** Do not upload identifiable data (use de-identified, skull-stripped "
           "NIfTI files only). Files are processed in memory and not stored.")
 ATTRIBUTION = ("Built with PriorLabs-TabPFN. GlioTRUST weights: CC BY-NC 4.0. Example cases: TCGA-GBM / TCGA-LGG "
                "(The Cancer Imaging Archive) as pre-processed and segmented by Bakas et al. 2017 and BraTS 2021.")
@@ -145,7 +145,7 @@ def _img(uri: str | None):
 
 
 def _pct(p):
-    return "–" if p is None else f"{100 * p:.1f} %"
+    return "n/a" if p is None else f"{100 * p:.1f} %"
 
 
 def summary(res: dict) -> str:
@@ -153,7 +153,7 @@ def summary(res: dict) -> str:
         return f"**Error:** {res.get('error') if res else 'no result'}"
     c, d = res["cns5"], res["decision"]
     lines = [f"### {c['label'] if 'label' in c else c['pred']}",
-             f"**Decision:** {'ANSWER' if d['action'] == 'answer' else 'REFER to a clinician'} — {d['reason']}", "",
+             f"**Decision:** {'ANSWER' if d['action'] == 'answer' else 'REFER to a clinician'}. {d['reason']}", "",
              "| Output | Probability |", "|---|---|",
              f"| Glioblastoma, IDH-wildtype | {_pct(c['probs']['glioblastoma'])} |",
              f"| Astrocytoma, IDH-mutant | {_pct(c['probs']['astrocytoma'])} |",
@@ -162,7 +162,7 @@ def summary(res: dict) -> str:
              f"| 1p/19q codeleted, if IDH-mutant | {_pct(res['codel']['p_codeleted'])} |",
              f"| CNS WHO grade 4 | {_pct(res['grade4']['p'])} |", "",
              f"Tumour: {res['tumour']['wt_ml']} ml whole tumour, {res['tumour']['et_ml']} ml enhancing ({res['tumour']['mask']} mask). "
-             f"Radiomics engine: {res['model']['radiomics_engine']}. Time: {res['timing_s'].get('total', '–')} s."]
+             f"Radiomics engine: {res['model']['radiomics_engine']}. Time: {res['timing_s'].get('total', 'n/a')} s."]
     if res.get("reference"):
         r = res["reference"]
         lines.append(f"\n**Reference (pathology):** {r.get('cns5_label', r.get('cns5'))}; IDH {r.get('idh')}; 1p/19q {r.get('codel')}.")
@@ -176,7 +176,7 @@ def view(res: dict):
 
 
 with gr.Blocks(title="GlioTRUST demo", delete_cache=(600, 900), theme=gr.themes.Soft()) as demo:
-    gr.Markdown("# GlioTRUST — glioma molecular type from pre-operative MRI")
+    gr.Markdown("# GlioTRUST: glioma molecular type from pre-operative MRI")
     gr.Markdown(NOTICE)
     gr.Markdown("Predicts IDH status, 1p/19q codeletion and the WHO CNS5 type (glioblastoma IDH-wildtype / astrocytoma "
                 "IDH-mutant / oligodendroglioma) from T1, T1c, T2 and FLAIR, and answers or refers the case with a "

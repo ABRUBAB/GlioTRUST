@@ -1,6 +1,6 @@
 """Freeze the canonical patient-level CV folds (from label tables, independent of image availability).
 
-Every model — GlioTRUST, deep baselines, classical baselines, ablations — reads data/meta/splits.csv,
+Every model (GlioTRUST, deep baselines, classical baselines, ablations) reads data/meta/splits.csv,
 so all comparisons are on identical folds. Stratum = cohort x molecular class. Seed fixed (2026).
 
   python scripts/data/build_splits.py      (reads meta/labels_all.csv and meta/brats21_crosswalk.csv, writes meta/splits.csv)

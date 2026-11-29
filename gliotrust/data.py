@@ -58,7 +58,7 @@ def build_index(meta_dir: Path, npz_dirs: dict[str, Path]) -> pd.DataFrame:
 
 
 def clinical_vector(df: pd.DataFrame, age_mean: float = 55.0, age_sd: float = 15.0) -> np.ndarray:
-    """[age_z, sex_male, age_missing, sex_missing] — the only clinical inputs of the pre-operative model."""
+    """[age_z, sex_male, age_missing, sex_missing], the only clinical inputs of the pre-operative model."""
     age = pd.to_numeric(df["age"], errors="coerce")
     sex = df["sex"].map({"M": 1.0, "F": 0.0})
     return np.stack([((age - age_mean) / age_sd).fillna(0).values, sex.fillna(0.5).values,

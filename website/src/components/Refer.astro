@@ -62,8 +62,8 @@ const data = Object.fromEntries(order.map((k) => [k, curves[k].filter(([c]) => c
           {[0.5, 0.6, 0.7, 0.8, 0.9, 1].map((t) => (
             <text x={x(t)} y={H - 12} text-anchor="middle" class="tick">{(t * 100).toFixed(0)}%</text>
           ))}
-          <text x={W - PR} y={H - 26} text-anchor="end" class="axl">patients answered →</text>
-          <text x={PL - 8} y={12} class="axl" text-anchor="end">↑</text><text x={PL} y={12} class="axl">IDH accuracy of the answered patients</text>
+          <text x={W - PR} y={H - 26} text-anchor="end" class="axl">patients answered</text>
+          <text x={PL} y={12} class="axl">IDH accuracy of the answered patients</text>
           {order.slice().reverse().map((k) => (
             <path d={path(curves[k])} class={`ln ${k === "GlioTRUST" ? "me" : ""}`} style={`--k:${order.indexOf(k)}`} pathLength="1" />
           ))}
@@ -73,7 +73,7 @@ const data = Object.fromEntries(order.map((k) => [k, curves[k].filter(([c]) => c
           ))}
         </svg>
         <p class="foot mono">
-          At 80% answered: GlioTRUST 97.8% · radiomics branch alone 96.4% · CatBoost 94.7% · GlioTRUST has the lowest area under the risk–coverage curve of all 12 models
+          At 80% answered: GlioTRUST 97.8% · radiomics branch alone 96.4% · CatBoost 94.7% · GlioTRUST has the lowest area under the risk-coverage curve of all 12 models
         </p>
       </figure>
     </div>
